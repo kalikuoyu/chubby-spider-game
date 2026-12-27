@@ -138,6 +138,12 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --quit
 
+      - name: Install Android build template into project
+        run: |
+          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --install-android-build-template --quit
+          test -f "$PROJECT_DIR/android/build/build.gradle" || find "$PROJECT_DIR/android" -maxdepth 3 -type f -print
+          test -d "$PROJECT_DIR/android/build"
+
       - name: Export debug APK
         run: |
           mkdir -p "$PROJECT_DIR/build"
