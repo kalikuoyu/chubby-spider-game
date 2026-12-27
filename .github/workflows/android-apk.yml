@@ -142,10 +142,6 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
-      - name: Import project resources
-        run: |
-          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --quit
-
       - name: Install Android build template into project
         run: |
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
@@ -162,6 +158,10 @@ jobs:
           cat "$PROJECT_DIR/android/.build_version"
           test -f "$PROJECT_DIR/android/build/build.gradle"
           test -f "$PROJECT_DIR/android/build/gradlew"
+
+      - name: Import project resources after template installation
+        run: |
+          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --quit
 
       - name: Export debug APK
         run: |
