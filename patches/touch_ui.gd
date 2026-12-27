@@ -20,11 +20,9 @@ var game_controller: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	await get_tree().process_frame
 	player = get_node_or_null(player_path) as CharacterBody3D
 	game_controller = get_parent()
 	_build_interface()
-	show_main_menu()
 
 func _build_interface() -> void:
 	root_control = Control.new()
