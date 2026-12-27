@@ -145,9 +145,15 @@ jobs:
 
       - name: Install Android build template into project
         run: |
-          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --install-android-build-template --quit
-          echo "Project files after Android template installation:"
-          find "$PROJECT_DIR" -maxdepth 4 -type f | grep -E '/android/|build.gradle' | head -80 || true
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          ANDROID_SOURCE="$TEMPLATE_DIR/android_source.zip"
+          echo "Available export template files:"
+          find "$TEMPLATE_DIR" -maxdepth 2 -type f | head -80
+          test -s "$ANDROID_SOURCE"
+          mkdir -p "$PROJECT_DIR/android"
+          unzip -q -o "$ANDROID_SOURCE" -d "$PROJECT_DIR/android"
+          echo "Project Android template files:"
+          find "$PROJECT_DIR/android" -maxdepth 3 -type f | head -80
           test -d "$PROJECT_DIR/android/build"
 
       - name: Export debug APK
