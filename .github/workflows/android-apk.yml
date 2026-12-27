@@ -44,7 +44,12 @@ jobs:
           if re.search(r"(?m)^gradle_build/use_gradle_build=", text):
               text = re.sub(r"(?m)^gradle_build/use_gradle_build=.*$", "gradle_build/use_gradle_build=true", text)
           else:
-              text = re.sub(r"(?m)^\\[preset\\.0\\.options\\]$", "[preset.0.options]\\ngradle_build/use_gradle_build=true", text, count=1)
+              if "[preset.0.options]" not in text:
+              raise SystemExit("Android preset options section [preset.0.options] was not found")
+          text = text.replace("[preset.0.options]", "[preset.0.options]\\ngradle_build/use_gradle_build=true", 1)
+          if "gradle_build/use_gradle_build=true" not in text:
+              raise SystemExit("Failed to enable Gradle Android build")
+          print("Enabled Gradle Android build in export preset")
           preset.write_text(text)
 
           refs = project / "assets" / "reference"
@@ -141,7 +146,8 @@ jobs:
       - name: Install Android build template into project
         run: |
           "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --install-android-build-template --quit
-          test -f "$PROJECT_DIR/android/build/build.gradle" || find "$PROJECT_DIR/android" -maxdepth 3 -type f -print
+          echo "Project files after Android template installation:"
+          find "$PROJECT_DIR" -maxdepth 4 -type f | grep -E '/android/|build.gradle' | head -80 || true
           test -d "$PROJECT_DIR/android/build"
 
       - name: Export debug APK
