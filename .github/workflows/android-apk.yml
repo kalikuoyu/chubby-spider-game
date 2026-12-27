@@ -39,6 +39,18 @@ jobs:
           from PIL import Image
 
           project = Path("${{ runner.temp }}/game/chubby_spider_game")
+          # Android requires ETC2/ASTC texture import; Godot 4.3 hides this validation error in headless mode.
+          settings = project / "project.godot"
+          project_text = settings.read_text()
+          key = "textures/vram_compression/import_etc2_astc"
+          if re.search(r"(?m)^" + re.escape(key) + r"=", project_text):
+              project_text = re.sub(r"(?m)^" + re.escape(key) + r"=.*$", key + "=true", project_text)
+          elif "[rendering]" in project_text:
+              project_text = project_text.replace("[rendering]", "[rendering]\n" + key + "=true", 1)
+          else:
+              project_text += "\n[rendering]\n" + key + "=true\n"
+          settings.write_text(project_text)
+          print("Enabled Android ETC2/ASTC texture import")
           preset = project / "export_presets.cfg"
           text = preset.read_text()
           if re.search(r"(?m)^gradle_build/use_gradle_build=", text):
