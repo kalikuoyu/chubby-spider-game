@@ -26,7 +26,7 @@ func _ready() -> void:
 	call_deferred("_activate_player_camera")
 	player.set_physics_process(false)
 	get_tree().paused = true
-	ui.show_main_menu()
+	ui.call("show_main_menu")
 
 func _activate_player_camera() -> void:
 	if is_instance_valid(player) and player.has_method("activate_camera"):
@@ -37,19 +37,19 @@ func start_game() -> void:
 	if is_instance_valid(player):
 		player.set_physics_process(true)
 	if is_instance_valid(ui):
-		ui.show_hud()
+		ui.call("show_hud")
 
 func pause_game() -> void:
 	get_tree().paused = true
 	if is_instance_valid(ui):
-		ui.show_pause_menu()
+		ui.call("show_pause_menu")
 
 func resume_game() -> void:
 	get_tree().paused = false
 	if is_instance_valid(player):
 		player.set_physics_process(true)
 	if is_instance_valid(ui):
-		ui.show_hud()
+		ui.call("show_hud")
 
 func return_to_main_menu() -> void:
 	get_tree().paused = true
@@ -57,7 +57,7 @@ func return_to_main_menu() -> void:
 		player.set_physics_process(false)
 		player.set_move_input(Vector2.ZERO)
 	if is_instance_valid(ui):
-		ui.show_main_menu()
+		ui.call("show_main_menu")
 
 func set_camera_sensitivity(value: float) -> void:
 	if is_instance_valid(player):
@@ -253,7 +253,7 @@ func _add_sphere(parent: Node3D, pos: Vector3, scale_v: Vector3, color: Color) -
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
 	ui.set_script(UI_SCRIPT)
-	ui.player_path = NodePath("../ChenBingheng")
+	ui.set("player_path", NodePath("../ChenBingheng"))
 	add_child(ui)
 
 func _add_lighting() -> void:
