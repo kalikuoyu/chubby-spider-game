@@ -1,0 +1,21 @@
+name: Inspect game project
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inspect ZIP
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          mkdir extracted
+          unzip -q *.zip -d extracted
+          echo "===== GAME FILES ====="
+          find extracted -maxdepth 5 -type f | sort | head -n 250
+          echo "===== GODOT PROJECT ====="
+          find extracted -name project.godot -o -name export_presets.cfg
