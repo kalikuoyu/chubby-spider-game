@@ -163,7 +163,15 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p "$PROJECT_DIR/build"
-          "$GODOT_BIN" --headless --path "$PROJECT_DIR" --export-debug "Android" "$PROJECT_DIR/build/ChubbySpider-CXY-Terminator-v0.1.apk"
+          echo "===== Android export preset ====="
+          cat "$PROJECT_DIR/export_presets.cfg"
+          echo "===== Godot editor settings ====="
+          cat "$HOME/.config/godot/editor_settings-${GODOT_VERSION}.tres"
+          echo "===== Android template marker ====="
+          cat "$PROJECT_DIR/android/.build_version"
+          echo "===== Verbose Android export ====="
+          "$GODOT_BIN" --verbose --headless --path "$PROJECT_DIR" --export-debug "Android" "$PROJECT_DIR/build/ChubbySpider-CXY-Terminator-v0.1.apk" 2>&1 | tee "$RUNNER_TEMP/godot-export.log"
+          test -s "$PROJECT_DIR/build/ChubbySpider-CXY-Terminator-v0.1.apk"
           test -s "$PROJECT_DIR/build/ChubbySpider-CXY-Terminator-v0.1.apk"
 
       - name: Upload installable APK
