@@ -45,8 +45,8 @@ jobs:
               text = re.sub(r"(?m)^gradle_build/use_gradle_build=.*$", "gradle_build/use_gradle_build=true", text)
           else:
               if "[preset.0.options]" not in text:
-              raise SystemExit("Android preset options section [preset.0.options] was not found")
-          text = text.replace("[preset.0.options]", "[preset.0.options]\\ngradle_build/use_gradle_build=true", 1)
+                  raise SystemExit("Android preset options section [preset.0.options] was not found")
+              text = text.replace("[preset.0.options]", "[preset.0.options]\\ngradle_build/use_gradle_build=true", 1)
           if "gradle_build/use_gradle_build=true" not in text:
               raise SystemExit("Failed to enable Gradle Android build")
           print("Enabled Gradle Android build in export preset")
