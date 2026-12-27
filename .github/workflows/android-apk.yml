@@ -205,6 +205,11 @@ jobs:
             echo "Godot script validation failed; refusing to export APK."
             exit 1
           fi
+          "$GODOT_BIN" --headless --path "$PROJECT_DIR" --quit-after 4 2>&1 | tee "$RUNNER_TEMP/godot-startup.log"
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call|Invalid get index|ERROR:" "$RUNNER_TEMP/godot-startup.log"; then
+            echo "Godot startup smoke test failed; refusing to export APK."
+            exit 1
+          fi
 
       - name: Export debug APK
         run: |
