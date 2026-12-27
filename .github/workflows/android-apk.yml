@@ -154,7 +154,8 @@ jobs:
           unzip -q -o "$ANDROID_SOURCE" -d "$PROJECT_DIR/android"
           echo "Project Android template files:"
           find "$PROJECT_DIR/android" -maxdepth 3 -type f | head -80
-          test -d "$PROJECT_DIR/android/build"
+          test -f "$PROJECT_DIR/android/build.gradle"
+          test -f "$PROJECT_DIR/android/gradlew"
 
       - name: Export debug APK
         run: |
