@@ -30,6 +30,32 @@ jobs:
           test -f "$RUNNER_TEMP/game/chubby_spider_game/project.godot"
           echo "PROJECT_DIR=$RUNNER_TEMP/game/chubby_spider_game" >> "$GITHUB_ENV"
 
+      - name: Apply gameplay, touch-control and visual upgrades
+        run: |
+          cp patches/player.gd "$PROJECT_DIR/scripts/player.gd"
+          cp patches/touch_ui.gd "$PROJECT_DIR/scripts/touch_ui.gd"
+          cp patches/game.gd "$PROJECT_DIR/scripts/game.gd"
+          python3 -m pip install --user Pillow
+          python3 tools/generate_assets.py "$PROJECT_DIR"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          settings = Path(os.environ["PROJECT_DIR"]) / "project.godot"
+          text = settings.read_text()
+          key = "rendering/anti_aliasing/quality/msaa_3d"
+          if re.search(r"(?m)^" + re.escape(key) + r"=", text):
+              text = re.sub(r"(?m)^" + re.escape(key) + r"=.*$", key + "=2", text)
+          elif "[rendering]" in text:
+              text = text.replace("[rendering]", "[rendering]\\n" + key + "=2", 1)
+          else:
+              text += "\\n[rendering]\\n" + key + "=2\\n"
+          settings.write_text(text)
+          print("Enabled 4x MSAA for cleaner edges")
+          PY
+          test -s "$PROJECT_DIR/assets/generated/chen_bingheng_face.png"
+          test -s "$PROJECT_DIR/assets/generated/city_facade.png"
+          test -s "$PROJECT_DIR/assets/generated/spider_red.png"
+
       - name: Repair Android preset and normalize reference images
         run: |
           python3 -m pip install --user Pillow
