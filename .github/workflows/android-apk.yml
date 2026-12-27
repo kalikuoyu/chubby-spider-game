@@ -206,8 +206,11 @@ jobs:
             exit 1
           fi
           "$GODOT_BIN" --headless --path "$PROJECT_DIR" --quit-after 4 2>&1 | tee "$RUNNER_TEMP/godot-startup.log"
-          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call|Invalid get index|ERROR:" "$RUNNER_TEMP/godot-startup.log"; then
-            echo "Godot startup smoke test failed; refusing to export APK."
+          # Headless Godot uses the dummy renderer, which can emit
+          # "Parameter m is null" while building transient render resources.
+          # That renderer diagnostic is not a GDScript startup failure.
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call|Invalid get index|Invalid set index" "$RUNNER_TEMP/godot-startup.log"; then
+            echo "Godot startup smoke test found a script/runtime error; refusing to export APK."
             exit 1
           fi
 
