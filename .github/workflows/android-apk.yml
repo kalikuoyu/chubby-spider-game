@@ -46,9 +46,9 @@ jobs:
           if re.search(r"(?m)^" + re.escape(key) + r"=", text):
               text = re.sub(r"(?m)^" + re.escape(key) + r"=.*$", key + "=2", text)
           elif "[rendering]" in text:
-              text = text.replace("[rendering]", "[rendering]\\n" + key + "=2", 1)
+              text = text.replace("[rendering]", "[rendering]\n" + key + "=2", 1)
           else:
-              text += "\\n[rendering]\\n" + key + "=2\\n"
+              text += "\n[rendering]\n" + key + "=2\n"
           settings.write_text(text)
           print("Enabled 4x MSAA for cleaner edges")
           PY
