@@ -147,15 +147,18 @@ jobs:
         run: |
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
           ANDROID_SOURCE="$TEMPLATE_DIR/android_source.zip"
-          echo "Available export template files:"
-          find "$TEMPLATE_DIR" -maxdepth 2 -type f | head -80
           test -s "$ANDROID_SOURCE"
-          mkdir -p "$PROJECT_DIR/android"
-          unzip -q -o "$ANDROID_SOURCE" -d "$PROJECT_DIR/android"
-          echo "Project Android template files:"
-          find "$PROJECT_DIR/android" -maxdepth 3 -type f | head -80
-          test -f "$PROJECT_DIR/android/build.gradle"
-          test -f "$PROJECT_DIR/android/gradlew"
+          test -s "$TEMPLATE_DIR/version.txt"
+          # Godot expects the Gradle project under res://android/build,
+          # with a version marker in res://android/.build_version.
+          rm -rf "$PROJECT_DIR/android/build"
+          mkdir -p "$PROJECT_DIR/android/build"
+          unzip -q -o "$ANDROID_SOURCE" -d "$PROJECT_DIR/android/build"
+          cp "$TEMPLATE_DIR/version.txt" "$PROJECT_DIR/android/.build_version"
+          echo "Installed Android template version:"
+          cat "$PROJECT_DIR/android/.build_version"
+          test -f "$PROJECT_DIR/android/build/build.gradle"
+          test -f "$PROJECT_DIR/android/build/gradlew"
 
       - name: Export debug APK
         run: |
