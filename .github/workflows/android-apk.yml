@@ -23,6 +23,13 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Extract Godot project
+        run: |
+          mkdir -p "$RUNNER_TEMP/game"
+          unzip -q chubby_spider_game_v0_2_android_build.zip -d "$RUNNER_TEMP/game"
+          test -f "$RUNNER_TEMP/game/chubby_spider_game/project.godot"
+          echo "PROJECT_DIR=$RUNNER_TEMP/game/chubby_spider_game" >> "$GITHUB_ENV"
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -92,18 +99,19 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
       - name: Import project resources
-        run: "$GODOT_BIN --headless --editor --path . --quit"
+        run: |
+          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --quit
 
       - name: Export debug APK
         run: |
-          mkdir -p build
-          "$GODOT_BIN" --headless --path . --export-debug "Android" "build/ChubbySpider-CXY-Terminator-v0.1.apk"
-          test -s "build/ChubbySpider-CXY-Terminator-v0.1.apk"
+          mkdir -p "$PROJECT_DIR/build"
+          "$GODOT_BIN" --headless --path "$PROJECT_DIR" --export-debug "Android" "$PROJECT_DIR/build/ChubbySpider-CXY-Terminator-v0.1.apk"
+          test -s "$PROJECT_DIR/build/ChubbySpider-CXY-Terminator-v0.1.apk"
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: ChubbySpider-Android-APK
-          path: build/*.apk
+          path: ${{ env.PROJECT_DIR }}/build/*.apk
           if-no-files-found: error
           retention-days: 30
