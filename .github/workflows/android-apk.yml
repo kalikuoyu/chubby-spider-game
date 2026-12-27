@@ -30,6 +30,42 @@ jobs:
           test -f "$RUNNER_TEMP/game/chubby_spider_game/project.godot"
           echo "PROJECT_DIR=$RUNNER_TEMP/game/chubby_spider_game" >> "$GITHUB_ENV"
 
+      - name: Repair Android preset and normalize reference images
+        run: |
+          python3 -m pip install --user Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          from PIL import Image
+
+          project = Path("${{ runner.temp }}/game/chubby_spider_game")
+          preset = project / "export_presets.cfg"
+          text = preset.read_text()
+          if re.search(r"(?m)^gradle_build/use_gradle_build=", text):
+              text = re.sub(r"(?m)^gradle_build/use_gradle_build=.*$", "gradle_build/use_gradle_build=true", text)
+          else:
+              text = re.sub(r"(?m)^\\[preset\\.0\\.options\\]$", "[preset.0.options]\\ngradle_build/use_gradle_build=true", text, count=1)
+          preset.write_text(text)
+
+          refs = project / "assets" / "reference"
+          if refs.exists():
+              for path in refs.iterdir():
+                  if path.suffix.lower() not in (".png", ".jpg", ".jpeg") or not path.is_file():
+                      continue
+                  try:
+                      with Image.open(path) as image:
+                          image.load()
+                          mode = "RGBA" if path.suffix.lower() == ".png" else "RGB"
+                          converted = image.convert(mode)
+                          temp = path.with_name(path.name + ".normalized")
+                          fmt = "PNG" if path.suffix.lower() == ".png" else "JPEG"
+                          converted.save(temp, format=fmt)
+                          temp.replace(path)
+                          print(f"Normalized {path.name} ({image.format} -> {fmt})")
+                  except Exception as error:
+                      raise SystemExit(f"Cannot decode reference image {path.name}: {error}")
+          PY
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
