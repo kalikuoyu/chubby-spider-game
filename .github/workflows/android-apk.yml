@@ -197,9 +197,14 @@ jobs:
           test -f "$PROJECT_DIR/android/build/build.gradle"
           test -f "$PROJECT_DIR/android/build/gradlew"
 
-      - name: Import project resources after template installation
+      - name: Import project resources and validate scripts
         run: |
-          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --quit
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path "$PROJECT_DIR" --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/godot-import.log"; then
+            echo "Godot script validation failed; refusing to export APK."
+            exit 1
+          fi
 
       - name: Export debug APK
         run: |
