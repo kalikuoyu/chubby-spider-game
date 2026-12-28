@@ -49,8 +49,8 @@ namespace ChubbySpider
             float dt = Time.deltaTime;
             Vector3 velocity = body.velocity;
             float horizontalSpeed = new Vector2(velocity.x, velocity.z).magnitude;
-            bool grounded = Physics.Raycast(transform.position + Vector3.up * 0.12f,
-                Vector3.down, 0.30f, ~0, QueryTriggerInteraction.Ignore);
+            bool grounded = Physics.Raycast(transform.position + Vector3.up * 0.35f,
+                Vector3.down, 0.95f, ~0, QueryTriggerInteraction.Ignore);
             bool swinging = motor != null && motor.IsSwinging;
             bool airborne = !grounded;
 
