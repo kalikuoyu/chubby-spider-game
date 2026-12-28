@@ -4,6 +4,7 @@ class_name SpiderTouchHUD
 var player: SpiderPlayer
 var move_finger := -1
 var look_finger := -1
+var boost_finger := -1
 var move_origin := Vector2.ZERO
 var move_vector := Vector2.ZERO
 var look_last := Vector2.ZERO
@@ -33,7 +34,7 @@ func _input(event: InputEvent) -> void:
 				look_finger = event.index
 				look_last = event.position
 			else:
-				_handle_button(event.position)
+				_handle_button(event.position, event.index)
 		else:
 			if event.index == move_finger:
 				move_finger = -1
@@ -41,6 +42,9 @@ func _input(event: InputEvent) -> void:
 				queue_redraw()
 			if event.index == look_finger:
 				look_finger = -1
+			if event.index == boost_finger:
+				boost_finger = -1
+				player.boost_held = false
 	elif event is InputEventScreenDrag:
 		if event.index == move_finger:
 			move_vector = ((event.position - move_origin) / 72.0).limit_length(1.0)
@@ -49,7 +53,7 @@ func _input(event: InputEvent) -> void:
 			player.look_drag(event.position - look_last)
 			look_last = event.position
 
-func _handle_button(pos: Vector2) -> void:
+func _handle_button(pos: Vector2, finger: int) -> void:
 	var w := screen_size.x
 	var h := screen_size.y
 	if Rect2(w - 142, h - 142, 126, 126).has_point(pos):
@@ -59,6 +63,7 @@ func _handle_button(pos: Vector2) -> void:
 	elif Rect2(w - 145, h - 270, 126, 92).has_point(pos):
 		player.dodge()
 	elif Rect2(w - 280, h - 220, 112, 88).has_point(pos):
+		boost_finger = finger
 		player.boost_held = true
 
 func _draw() -> void:
