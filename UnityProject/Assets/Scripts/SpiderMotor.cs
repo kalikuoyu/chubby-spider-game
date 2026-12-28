@@ -25,6 +25,15 @@ namespace ChubbySpider
         private float swingTime;
         private float lastSpeed;
         private bool wasGrounded = true;
+        private float interferenceTimer;
+        public bool IsWebInterfered => interferenceTimer > 0f;
+
+        public void ApplyWebInterference(float duration)
+        {
+            interferenceTimer = Mathf.Max(interferenceTimer, duration);
+            ReleaseWeb();
+            Status = "CXY蛛丝干扰 · 操控暂时受限";
+        }
 
         private void Awake()
         {
@@ -108,6 +117,8 @@ namespace ChubbySpider
         private void FixedUpdate()
         {
             if (CameraTransform == null) return;
+            interferenceTimer = Mathf.Max(0f, interferenceTimer - Time.fixedDeltaTime);
+            float controlFactor = IsWebInterfered ? 0.48f : 1f;
 
             Vector3 forward = Vector3.ProjectOnPlane(CameraTransform.forward, Vector3.up).normalized;
             Vector3 right = Vector3.ProjectOnPlane(CameraTransform.right, Vector3.up).normalized;
@@ -140,7 +151,7 @@ namespace ChubbySpider
             {
                 if (direction.sqrMagnitude > 0.01f)
                 {
-                    body.AddForce(direction * MoveSpeed * 2f, ForceMode.Acceleration);
+                    body.AddForce(direction * MoveSpeed * 2f * controlFactor, ForceMode.Acceleration);
                     Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
                     transform.rotation = Quaternion.Slerp(transform.rotation, target, Time.fixedDeltaTime * 7f);
                 }
@@ -171,7 +182,7 @@ namespace ChubbySpider
             // Input pumps the swing only along the rope's tangent plane.
             Vector3 tangentInput = Vector3.ProjectOnPlane(direction, radial);
             if (tangentInput.sqrMagnitude > 0.001f)
-                body.AddForce(tangentInput.normalized * SwingAcceleration,
+                body.AddForce(tangentInput.normalized * SwingAcceleration * controlFactor,
                     ForceMode.Acceleration);
 
             // Forward input can reel in slightly, increasing swing energy without teleporting.
