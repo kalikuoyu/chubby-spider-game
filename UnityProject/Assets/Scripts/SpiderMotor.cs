@@ -156,7 +156,7 @@ namespace ChubbySpider
             if (webAttached)
             {
                 swingTime += Time.fixedDeltaTime;
-                ApplySwingForces(direction);
+                ApplySwingForces(direction, controlFactor);
                 ConstrainRope();
                 UpdateRopeVisual();
 
@@ -199,7 +199,7 @@ namespace ChubbySpider
             }
         }
 
-        private void ApplySwingForces(Vector3 direction)
+        private void ApplySwingForces(Vector3 direction, float controlFactor)
         {
             Vector3 chest = transform.position + Vector3.up;
             Vector3 radial = (chest - anchor).normalized;
