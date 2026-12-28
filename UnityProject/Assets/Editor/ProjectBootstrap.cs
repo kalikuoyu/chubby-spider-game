@@ -23,6 +23,7 @@ namespace ChubbySpider.EditorTools
             EnsureFolders();
             EnsureUrpAsset();
             EnsureMainScene();
+            PlayerSettings.activeInputHandler = PlayerSettings.ActiveInputHandler.Both;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
