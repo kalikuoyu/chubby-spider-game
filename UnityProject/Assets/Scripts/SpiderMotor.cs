@@ -16,6 +16,7 @@ namespace ChubbySpider
         public bool IsSwinging => webAttached;
         public bool IsDodging => dodgeTimer > 0f;
         public float DodgeCooldownRemaining => Mathf.Max(0f, dodgeCooldown);
+        public bool IsAttacking => attackAnimationTimer > 0f;
 
         private Rigidbody body;
         private Vector2 moveInput;
@@ -30,6 +31,7 @@ namespace ChubbySpider
         private float interferenceTimer;
         private float dodgeTimer;
         private float dodgeCooldown;
+        private float attackAnimationTimer;
         public bool IsWebInterfered => interferenceTimer > 0f;
 
         public void ApplyWebInterference(float duration)
@@ -100,6 +102,8 @@ namespace ChubbySpider
             Status = "蛛丝释放 · 保留飞行惯性";
         }
 
+        public void TriggerAttackAnimation() => attackAnimationTimer = 0.32f;
+
         public void Dodge()
         {
             if (dodgeCooldown > 0f || body == null) return;
@@ -143,6 +147,7 @@ namespace ChubbySpider
             interferenceTimer = Mathf.Max(0f, interferenceTimer - Time.fixedDeltaTime);
             dodgeTimer = Mathf.Max(0f, dodgeTimer - Time.fixedDeltaTime);
             dodgeCooldown = Mathf.Max(0f, dodgeCooldown - Time.fixedDeltaTime);
+            attackAnimationTimer = Mathf.Max(0f, attackAnimationTimer - Time.fixedDeltaTime);
             float controlFactor = IsWebInterfered ? 0.48f : 1f;
 
             Vector3 forward = Vector3.ProjectOnPlane(CameraTransform.forward, Vector3.up).normalized;
