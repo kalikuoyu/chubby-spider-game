@@ -24,13 +24,16 @@ namespace ChubbySpider
             BuildLighting();
             BuildCity();
             var player = new GameObject("ChenBingheng_Player");
-            player.transform.position = new Vector3(0, 2.2f, -8);
+            player.transform.position = new Vector3(0, 0.58f, -8);
             var body = player.AddComponent<Rigidbody>();
             body.mass = 92f;
             body.linearDamping = 0.12f;
             body.angularDamping = 4f;
             body.constraints = RigidbodyConstraints.FreezeRotation;
-            player.AddComponent<CapsuleCollider>();
+            var playerCollider = player.AddComponent<CapsuleCollider>();
+            playerCollider.height = 3.15f;
+            playerCollider.radius = 0.61f;
+            playerCollider.center = new Vector3(0, 1.22f, 0);
             ChenBinghengCharacter.Build(player.transform);
             var motor = player.AddComponent<SpiderMotor>();
             var cameraRoot = new GameObject("ThirdPersonCamera");
