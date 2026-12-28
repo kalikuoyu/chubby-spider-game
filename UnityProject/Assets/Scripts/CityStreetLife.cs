@@ -108,7 +108,6 @@ namespace ChubbySpider
 
         private void SetSignal(int phase)
         {
-            GameObject[] lamps = GameObject.FindGameObjectsWithTag("Untagged");
             // Materials are shared; toggling emission intensity keeps the three aspects legible.
             SetEmission(signalRed, phase == 0 ? 1.8f : 0.12f);
             SetEmission(signalAmber, phase == 1 ? 1.8f : 0.12f);
