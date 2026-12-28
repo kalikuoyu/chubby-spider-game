@@ -49,6 +49,9 @@ namespace ChubbySpider
             var hud = gameObject.AddComponent<TouchHUD>();
             hud.Motor = motor;
             hud.CameraRig = follow;
+            var combat = gameObject.AddComponent<CombatDirector>();
+            combat.Player = player.transform;
+            hud.Combat = combat;
         }
 
         private void BuildLighting()
