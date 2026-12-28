@@ -12,7 +12,10 @@ namespace ChubbySpider
         private Vector2 stickValue;
         private GUIStyle buttonStyle;
         private GUIStyle labelStyle;
-        private bool paused;
+        private bool paused = true;
+        private bool started;
+        private bool showSettings;
+        private float lookSensitivity = 0.12f;
 
         private Rect StickRect => new Rect(18, Screen.height - 205, 190, 190);
         private Rect WebRect => new Rect(Screen.width - 214, Screen.height - 154, 94, 58);
@@ -22,7 +25,7 @@ namespace ChubbySpider
 
         private void Update()
         {
-            if (paused) return;
+            if (paused || !started || showSettings) return;
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch t = Input.GetTouch(i);
@@ -73,8 +76,7 @@ namespace ChubbySpider
 
         private bool IsAction(Vector2 p, Rect topLeftRect)
         {
-            Rect r = new Rect(topLeftRect.x, Screen.height - topLeftRect.y - topLeftRect.height, topLeftRect.width, topLeftRect.height);
-            return r.Contains(p);
+            return topLeftRect.Contains(p);
         }
 
         private void OnGUI()
@@ -87,6 +89,15 @@ namespace ChubbySpider
             GUI.Label(new Rect(18, 12, 360, 30), "胖蛛侠 · Unity 重制原型", labelStyle);
             GUI.Label(new Rect(18, 42, 300, 25), Motor ? Motor.Status : "初始化中", labelStyle);
             GUI.Label(new Rect(18, 68, 220, 25), "浪气值 " + (Motor ? Mathf.RoundToInt(Motor.Rage) : 0) + "%", labelStyle);
+            if (!started)
+            {
+                GUI.Box(new Rect(Screen.width / 2 - 170, Screen.height / 2 - 145, 340, 290), "胖蛛侠");
+                GUI.Label(new Rect(Screen.width / 2 - 145, Screen.height / 2 - 90, 290, 34), "陈柄亨 · CXY终结者", labelStyle);
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 35, 220, 52), "开始游戏", buttonStyle)) { started = true; paused = false; }
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 30, 220, 48), "设置", buttonStyle)) showSettings = true;
+                if (showSettings) DrawSettings();
+                return;
+            }
             if (GUI.Button(new Rect(Screen.width - 72, 12, 58, 48), "Ⅱ", buttonStyle)) paused = !paused;
             DrawJoystick();
             DrawButton(WebRect, "射蛛丝");
@@ -95,10 +106,21 @@ namespace ChubbySpider
             DrawButton(JumpRect, "跳跃");
             if (paused)
             {
-                GUI.Box(new Rect(Screen.width / 2 - 150, Screen.height / 2 - 110, 300, 220), "游戏暂停");
-                if (GUI.Button(new Rect(Screen.width / 2 - 105, Screen.height / 2 - 45, 210, 48), "继续游戏", buttonStyle)) paused = false;
-                if (GUI.Button(new Rect(Screen.width / 2 - 105, Screen.height / 2 + 15, 210, 48), "返回主界面", buttonStyle)) { paused = false; }
+                GUI.Box(new Rect(Screen.width / 2 - 155, Screen.height / 2 - 135, 310, 270), "游戏暂停");
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 75, 220, 48), "继续游戏", buttonStyle)) paused = false;
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 15, 220, 48), "设置", buttonStyle)) showSettings = true;
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 45, 220, 48), "返回主界面", buttonStyle)) { started = false; paused = true; }
+                if (showSettings) DrawSettings();
             }
+        }
+
+        private void DrawSettings()
+        {
+            GUI.Box(new Rect(Screen.width / 2 - 145, Screen.height / 2 - 95, 290, 190), "设置");
+            GUI.Label(new Rect(Screen.width / 2 - 120, Screen.height / 2 - 45, 240, 25), "镜头灵敏度", labelStyle);
+            lookSensitivity = GUI.HorizontalSlider(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 10, 220, 25), lookSensitivity, 0.04f, 0.28f);
+            if (CameraRig != null) CameraRig.Sensitivity = lookSensitivity;
+            if (GUI.Button(new Rect(Screen.width / 2 - 95, Screen.height / 2 + 35, 190, 42), "返回", buttonStyle)) showSettings = false;
         }
 
         private void DrawButton(Rect rect, string title)
