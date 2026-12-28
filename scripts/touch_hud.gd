@@ -20,11 +20,19 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_refresh_screen_size()
+	set_process_input(true)
 	get_tree().paused = true
 	queue_redraw()
 
 func _refresh_screen_size() -> void:
+	# InputEventScreenTouch positions and Control drawing coordinates are both
+	# expressed in viewport coordinates. Refresh after orientation/resolution changes.
 	screen_size = get_viewport_rect().size
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED or what == NOTIFICATION_WM_SIZE_CHANGED:
+		_refresh_screen_size()
+		queue_redraw()
 
 func _process(_delta: float) -> void:
 	_refresh_screen_size()
@@ -48,10 +56,11 @@ func _handle_touch_begin(finger: int, pos: Vector2) -> void:
 	if _touch_roles.has(finger):
 		return
 	if not game_started:
-		if Rect2(screen_size.x * 0.5 - 145, screen_size.y * 0.62, 290, 90).has_point(pos):
-			game_started = true
-			get_tree().paused = false
-			queue_redraw()
+		# The title screen is a full-screen start target. This avoids tiny or
+		# offset start hitboxes on phones with different aspect ratios.
+		game_started = true
+		get_tree().paused = false
+		queue_redraw()
 		return
 	if get_tree().paused:
 		_handle_pause_touch(pos)
@@ -186,7 +195,7 @@ func _draw_main_menu(w: float, h: float) -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.34), "胖蛛侠", HORIZONTAL_ALIGNMENT_CENTER, w, 64, Color(0.95, 0.20, 0.20))
 	draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.43), "陈柄亨 · CXY终结者", HORIZONTAL_ALIGNMENT_CENTER, w, 25, Color(0.88, 0.92, 1.0))
 	draw_rect(Rect2(w * 0.5 - 145, h * 0.62, 290, 90), Color(0.65, 0.10, 0.15, 0.95), true)
-	draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.62 + 57), "开始游戏", HORIZONTAL_ALIGNMENT_CENTER, w, 30, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.62 + 57), "点击屏幕开始游戏", HORIZONTAL_ALIGNMENT_CENTER, w, 30, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(0, h * 0.86), "左侧移动 · 右侧转动视角 · 右下角使用技能", HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(0.72, 0.78, 0.88))
 
 func _draw_pause_menu(w: float, h: float) -> void:
