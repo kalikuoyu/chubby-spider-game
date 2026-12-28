@@ -24,7 +24,7 @@ namespace ChubbySpider
         private float rageCooldown;
         private float swingTime;
         private float lastSpeed;
-        private float landingCooldown;
+        private bool wasGrounded = true;
 
         private void Awake()
         {
@@ -149,12 +149,10 @@ namespace ChubbySpider
                 rageCooldown = 0f;
             }
 
-            if (grounded && lastSpeed > 8f && landingCooldown <= 0f)
-            {
+            if (grounded && !wasGrounded && lastSpeed > 8f)
                 Rage = Mathf.Min(100f, Rage + 8f);
-                landingCooldown = 0.7f;
-            }
-            landingCooldown = Mathf.Max(0f, landingCooldown - Time.fixedDeltaTime);
+
+            wasGrounded = grounded;
             lastSpeed = body.velocity.magnitude;
 
             if (transform.position.y < -15f)
