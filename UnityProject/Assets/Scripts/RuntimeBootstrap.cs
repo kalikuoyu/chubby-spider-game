@@ -70,56 +70,140 @@ namespace ChubbySpider
 
         private void BuildCity()
         {
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ground.name = "Asphalt_Block";
-            ground.transform.position = new Vector3(0, -0.65f, 22);
-            ground.transform.localScale = new Vector3(150, 1, 180);
-            ground.GetComponent<Renderer>().material = MakeMaterial(new Color(0.12f, 0.14f, 0.16f), 0.82f);
-            var road = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            road.name = "Main_Road";
-            road.transform.position = new Vector3(0, -0.12f, 22);
-            road.transform.localScale = new Vector3(19, 0.04f, 180);
-            road.GetComponent<Renderer>().material = MakeMaterial(new Color(0.075f, 0.085f, 0.095f), 0.92f);
+            Material asphalt = MakeMaterial(new Color(0.12f, 0.14f, 0.16f), 0.72f);
+            Material roadMat = MakeMaterial(new Color(0.055f, 0.065f, 0.075f), 0.82f);
+            Material concrete = MakeMaterial(new Color(0.34f, 0.37f, 0.40f), 0.38f);
+            Material glassBlue = MakeMaterial(new Color(0.055f, 0.16f, 0.23f), 0.82f);
+            Material glassLit = MakeMaterial(new Color(0.42f, 0.55f, 0.62f), 0.62f);
+            Material trim = MakeMaterial(new Color(0.12f, 0.14f, 0.17f), 0.5f);
+            Material lanePaint = MakeMaterial(new Color(0.88f, 0.78f, 0.52f), 0.3f);
+            Material sidewalk = MakeMaterial(new Color(0.39f, 0.40f, 0.39f), 0.25f);
+
+            Cube("City_Ground", new Vector3(0, -0.72f, 24), new Vector3(190, 1f, 210), asphalt, false);
+            Cube("Main_Road", new Vector3(0, -0.14f, 24), new Vector3(19, 0.08f, 210), roadMat, false);
+            Cube("Sidewalk_Left", new Vector3(-11.4f, -0.18f, 24), new Vector3(3.8f, 0.22f, 210), sidewalk, false);
+            Cube("Sidewalk_Right", new Vector3(11.4f, -0.18f, 24), new Vector3(3.8f, 0.22f, 210), sidewalk, false);
+
+            // Curbs, dashed lane divider and crosswalks.
+            Cube("Curb_Left", new Vector3(-9.35f, -0.02f, 24), new Vector3(0.22f, 0.34f, 210), concrete, false);
+            Cube("Curb_Right", new Vector3(9.35f, -0.02f, 24), new Vector3(0.22f, 0.34f, 210), concrete, false);
+            for (int z = -70; z < 130; z += 12)
+                Cube("Lane_Dash", new Vector3(0, -0.085f, z), new Vector3(0.18f, 0.025f, 5.5f), lanePaint, false);
+            for (int i = 0; i < 7; i++)
+            {
+                float x = -6f + i * 2f;
+                Cube("Crosswalk_Stripe", new Vector3(x, -0.075f, 5f), new Vector3(1.1f, 0.025f, 0.55f), lanePaint, false);
+            }
+
             var rng = new System.Random(4271);
-            for (int z = -42; z < 112; z += 18)
+            for (int z = -52; z <= 112; z += 18)
             for (int side = -1; side <= 1; side += 2)
             {
-                float x = side * (16 + (float)rng.NextDouble() * 9);
-                float w = 10 + (float)rng.NextDouble() * 7;
-                float d = 12 + (float)rng.NextDouble() * 8;
-                float h = 18 + (float)rng.NextDouble() * 65;
-                var building = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                building.name = "CityBuilding_Blockout";
-                building.transform.position = new Vector3(x, h * 0.5f - 0.1f, z + (float)rng.NextDouble() * 4);
-                building.transform.localScale = new Vector3(w, h, d);
-                building.GetComponent<Renderer>().material = MakeMaterial(
-                    new Color(0.24f + (float)rng.NextDouble() * 0.18f, 0.28f + (float)rng.NextDouble() * 0.16f, 0.32f + (float)rng.NextDouble() * 0.18f), 0.48f);
+                float x = side * (17f + (float)rng.NextDouble() * 3.5f);
+                float width = 11f + (float)rng.NextDouble() * 5f;
+                float depth = 12f + (float)rng.NextDouble() * 5f;
+                float height = 22f + (float)rng.NextDouble() * 48f;
+                Color facadeColor = new Color(
+                    0.24f + (float)rng.NextDouble() * 0.13f,
+                    0.27f + (float)rng.NextDouble() * 0.13f,
+                    0.30f + (float)rng.NextDouble() * 0.15f);
+                Material facade = MakeMaterial(facadeColor, 0.32f);
+                Vector3 center = new Vector3(x, height * 0.5f - 0.18f, z + (float)rng.NextDouble() * 3f);
+                var building = Cube("WebAnchor_Building", center,
+                    new Vector3(width, height, depth), facade, true);
                 building.AddComponent<WebAnchor>();
-                AddWindowBands(building.transform.position, building.transform.localScale, rng);
+
+                AddBuildingFacade(center, new Vector3(width, height, depth),
+                    glassBlue, glassLit, trim, concrete, rng);
             }
-            for (int z = -35; z < 110; z += 12)
+
+            // Street furniture and trees kept low-poly for mobile performance.
+            for (int z = -38; z < 112; z += 30)
+            for (int side = -1; side <= 1; side += 2)
             {
-                var dash = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                dash.name = "Road_Marking";
-                dash.transform.position = new Vector3(0, -0.085f, z);
-                dash.transform.localScale = new Vector3(0.18f, 0.025f, 5.5f);
-                dash.GetComponent<Renderer>().material = MakeMaterial(new Color(0.82f, 0.78f, 0.58f), 0.65f);
+                float x = side * 12.2f;
+                Cube("Street_Lamp_Post", new Vector3(x, 2.2f, z), new Vector3(0.12f, 4.4f, 0.12f), trim, false);
+                Cube("Street_Lamp_Arm", new Vector3(x - side * 0.55f, 4.25f, z), new Vector3(1.1f, 0.10f, 0.12f), trim, false);
+                Cube("Street_Lamp", new Vector3(x - side * 1.05f, 4.15f, z), new Vector3(0.42f, 0.16f, 0.32f), glassLit, false);
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.name = "Street_Tree_Trunk";
+                trunk.transform.position = new Vector3(side * 13.3f, 1.0f, z + 5f);
+                trunk.transform.localScale = new Vector3(0.28f, 1.0f, 0.28f);
+                trunk.GetComponent<Renderer>().sharedMaterial = trim;
+                Destroy(trunk.GetComponent<Collider>());
+                var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                crown.name = "Street_Tree_Crown";
+                crown.transform.position = new Vector3(side * 13.3f, 2.7f, z + 5f);
+                crown.transform.localScale = new Vector3(2.2f, 2.4f, 2.2f);
+                crown.GetComponent<Renderer>().sharedMaterial = MakeMaterial(new Color(0.12f, 0.27f, 0.16f), 0.22f);
+                Destroy(crown.GetComponent<Collider>());
             }
         }
 
-        private void AddWindowBands(Vector3 center, Vector3 size, System.Random rng)
+        private void AddBuildingFacade(Vector3 center, Vector3 size, Material glass,
+            Material litGlass, Material trim, Material concrete, System.Random rng)
         {
-            var glass = MakeMaterial(new Color(0.10f, 0.22f, 0.31f), 0.18f);
-            glass.EnableKeyword("_METALLICGLOSSMAP");
-            for (float y = 3.5f; y < size.y - 2; y += 4.2f)
+            float left = center.x - size.x * 0.5f;
+            float front = center.z - size.z * 0.5f - 0.06f;
+            int floors = Mathf.Max(3, Mathf.FloorToInt(size.y / 4.0f));
+            int columns = size.x > 13f ? 4 : 3;
+            float windowWidth = size.x / (columns + 1.2f);
+
+            // Recessed-looking window grid, horizontal floor bands and vertical mullions.
+            for (int floor = 0; floor < floors; floor++)
             {
-                var strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                strip.name = "Facade_Glass_Band";
-                strip.transform.position = new Vector3(center.x, center.y - size.y * 0.5f + y, center.z - size.z * 0.501f);
-                strip.transform.localScale = new Vector3(size.x * 0.88f, 1.2f, 0.08f);
-                strip.GetComponent<Renderer>().material = glass;
-                Destroy(strip.GetComponent<Collider>());
+                float y = center.y - size.y * 0.5f + 2.2f + floor * 4.0f;
+                Cube("Facade_Floor_Band", new Vector3(center.x, y - 1.75f, front),
+                    new Vector3(size.x * 0.98f, 0.16f, 0.18f), trim, false);
+
+                for (int col = 0; col < columns; col++)
+                {
+                    float x = left + (col + 0.65f) * (size.x / columns);
+                    Material pane = rng.NextDouble() > 0.28 ? glass : litGlass;
+                    Cube("Facade_Window", new Vector3(x, y, front - 0.025f),
+                        new Vector3(windowWidth * 0.72f, 2.15f, 0.10f), pane, false);
+                    Cube("Window_Sill", new Vector3(x, y - 1.12f, front - 0.10f),
+                        new Vector3(windowWidth * 0.78f, 0.10f, 0.22f), concrete, false);
+                }
             }
+
+            // Roof parapet and rooftop service room make the skyline less box-like.
+            float roofY = center.y + size.y * 0.5f;
+            Cube("Roof_Parapet_Front", new Vector3(center.x, roofY + 0.45f, front + size.z * 0.5f),
+                new Vector3(size.x, 0.9f, 0.28f), concrete, false);
+            Cube("Roof_Utility_Room", new Vector3(center.x + size.x * 0.18f, roofY + 1.1f, center.z),
+                new Vector3(size.x * 0.28f, 1.8f, size.z * 0.32f), trim, false);
+
+            // A small subset gets balconies, avoiding excessive draw calls.
+            if (size.x > 13f && size.y > 32f)
+            {
+                for (int floor = 1; floor < floors; floor += 3)
+                {
+                    float y = center.y - size.y * 0.5f + 2.2f + floor * 4.0f;
+                    Cube("Balcony_Slab", new Vector3(center.x, y - 1.0f, front - 0.72f),
+                        new Vector3(size.x * 0.72f, 0.14f, 1.35f), concrete, false);
+                    Cube("Balcony_Railing", new Vector3(center.x, y - 0.45f, front - 1.30f),
+                        new Vector3(size.x * 0.72f, 0.75f, 0.08f), trim, false);
+                }
+            }
+
+            // Ground-floor shopfront.
+            Cube("Storefront_Glass", new Vector3(center.x, center.y - size.y * 0.5f + 1.55f, front - 0.04f),
+                new Vector3(size.x * 0.78f, 2.8f, 0.12f), litGlass, false);
+            Cube("Storefront_Canopy", new Vector3(center.x, center.y - size.y * 0.5f + 3.1f, front - 0.48f),
+                new Vector3(size.x * 0.92f, 0.22f, 1.0f), trim, false);
+        }
+
+        private GameObject Cube(string objectName, Vector3 position, Vector3 scale,
+            Material material, bool keepCollider)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = objectName;
+            go.transform.position = position;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            if (!keepCollider) Destroy(go.GetComponent<Collider>());
+            return go;
         }
 
         private Material MakeMaterial(Color color, float smoothness)
