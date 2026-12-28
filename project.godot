@@ -1,7 +1,8 @@
 config_version=5
+
+[application]
 config/name="胖蛛侠"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [display]
 window/size/viewport_width=1280
@@ -19,5 +20,3 @@ environment/defaults/default_clear_color=Color(0.42, 0.66, 0.86, 1)
 
 [physics]
 3d/default_gravity=22.0
-
-[application]
