@@ -24,27 +24,35 @@ namespace ChubbySpider
         private Rect BoostRect => new Rect(Screen.width - 214, Screen.height - 88, 94, 58);
         private Rect JumpRect => new Rect(Screen.width - 110, Screen.height - 88, 94, 58);
         private Rect AttackRect => new Rect(Screen.width - 110, Screen.height - 220, 94, 58);
+        private Rect DodgeRect => new Rect(Screen.width - 110, Screen.height - 286, 94, 58);
 
         private void Update()
         {
-            if (paused || !started || showSettings) return;
+            if (paused || !started || showSettings)
+            {
+                stickFinger = -1; lookFinger = -1; stickValue = Vector2.zero;
+                Motor?.SetMove(Vector2.zero); CameraRig?.EndLook();
+                return;
+            }
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch t = Input.GetTouch(i);
+                Vector2 guiPosition = new Vector2(t.position.x, Screen.height - t.position.y);
                 if (t.phase == TouchPhase.Began)
                 {
-                    if (InsideStickCircle(t.position) && stickFinger == -1)
+                    if (InsideStickCircle(guiPosition) && stickFinger == -1)
                     {
                         stickFinger = t.fingerId;
-                        stickOrigin = t.position;
+                        stickOrigin = guiPosition;
                         stickValue = Vector2.zero;
                     }
-                    else if (IsAction(t.position, WebRect)) Motor?.FireWeb();
-                    else if (IsAction(t.position, ReleaseRect)) Motor?.ReleaseWeb();
-                    else if (IsAction(t.position, BoostRect)) Motor?.Boost();
-                    else if (IsAction(t.position, JumpRect)) Motor?.Jump();
-                    else if (IsAction(t.position, AttackRect)) Combat?.PlayerAttack();
-                    else if (t.position.x > Screen.width * 0.48f && t.position.y < Screen.height - 72 && lookFinger == -1)
+                    else if (IsAction(guiPosition, WebRect)) Motor?.FireWeb();
+                    else if (IsAction(guiPosition, ReleaseRect)) Motor?.ReleaseWeb();
+                    else if (IsAction(guiPosition, BoostRect)) Motor?.Boost();
+                    else if (IsAction(guiPosition, JumpRect)) Motor?.Jump();
+                    else if (IsAction(guiPosition, AttackRect)) Combat?.PlayerAttack();
+                    else if (IsAction(guiPosition, DodgeRect)) Motor?.Dodge();
+                    else if (guiPosition.x > Screen.width * 0.48f && guiPosition.y < Screen.height - 72 && lookFinger == -1)
                     {
                         lookFinger = t.fingerId;
                         CameraRig?.BeginLook();
@@ -54,8 +62,8 @@ namespace ChubbySpider
                 {
                     if (t.fingerId == stickFinger)
                     {
-                        Vector2 d = t.position - stickOrigin;
-                        stickValue = Vector2.ClampMagnitude(d / 62f, 1f);
+                        Vector2 d = guiPosition - stickOrigin;
+                        stickValue = Vector2.ClampMagnitude(new Vector2(d.x, -d.y) / 62f, 1f);
                         Motor?.SetMove(stickValue);
                     }
                     else if (t.fingerId == lookFinger)
@@ -114,6 +122,7 @@ namespace ChubbySpider
             DrawButton(BoostRect, "加速");
             DrawButton(JumpRect, "跳跃");
             DrawButton(AttackRect, "蛛丝攻击");
+            DrawButton(DodgeRect, "闪避");
             if (paused)
             {
                 GUI.Box(new Rect(Screen.width / 2 - 155, Screen.height / 2 - 135, 310, 270), "游戏暂停");
@@ -135,13 +144,12 @@ namespace ChubbySpider
 
         private void DrawButton(Rect rect, string title)
         {
-            Rect guiRect = new Rect(rect.x, Screen.height - rect.y - rect.height, rect.width, rect.height);
-            GUI.Box(guiRect, title, buttonStyle);
+            GUI.Box(rect, title, buttonStyle);
         }
 
         private void DrawJoystick()
         {
-            Vector2 c = new Vector2(StickRect.x + StickRect.width / 2, Screen.height - StickRect.y - StickRect.height / 2);
+            Vector2 c = new Vector2(StickRect.x + StickRect.width / 2, StickRect.y + StickRect.height / 2);
             GUI.color = new Color(1, 1, 1, 0.25f);
             GUI.DrawTexture(new Rect(c.x - 76, c.y - 76, 152, 152), Texture2D.whiteTexture);
             GUI.color = Color.white;
