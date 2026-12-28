@@ -319,10 +319,21 @@ func _on_shadows_toggled(enabled: bool) -> void:
 	if game_controller != null and game_controller.has_method("set_shadows_enabled"):
 		game_controller.set_shadows_enabled(enabled)
 
-func _is_stick_zone(pos: Vector2, viewport: Vector2) -> bool:
-	return pos.x < viewport.x * 0.42 and pos.y > viewport.y * 0.40
+func _is_inside_joystick_circle(pos: Vector2) -> bool:
+	if not is_instance_valid(joystick):
+		return false
+	var center: Vector2 = joystick.global_position + joystick.size * 0.5
+	# Match the visible joystick's circular base, with a tiny touch tolerance.
+	var radius: float = min(joystick.size.x, joystick.size.y) * 0.5 + 3.0
+	return pos.distance_squared_to(center) <= radius * radius
+
+func _is_stick_zone(pos: Vector2) -> bool:
+	return _is_inside_joystick_circle(pos)
 
 func _is_look_zone(pos: Vector2, viewport: Vector2) -> bool:
+	# The joystick circle has priority over camera look, even on narrow phone screens.
+	if _is_inside_joystick_circle(pos):
+		return false
 	if pos.x < viewport.x * 0.42:
 		return false
 	if pos.x >= viewport.x - 125.0 and pos.y < 90.0:
@@ -342,26 +353,40 @@ func _input(event: InputEvent) -> void:
 	var view := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if stick_touch == -1 and _is_stick_zone(event.position, view):
-				stick_touch = event.index
-				_set_stick_from_screen(event.position)
-			elif look_touch == -1 and _is_look_zone(event.position, view):
+			# Claim touches in the joystick circle first. They can never become camera-look touches.
+			if _is_stick_zone(event.position):
+				if stick_touch == -1:
+					stick_touch = event.index
+					_set_stick_from_screen(event.position)
+				get_viewport().set_input_as_handled()
+				return
+			if look_touch == -1 and _is_look_zone(event.position, view):
 				look_touch = event.index
+				player.set_look_touch_active(true)
 		else:
 			if event.index == stick_touch:
 				stick_touch = -1
 				stick_vector = Vector2.ZERO
 				player.set_move_input(Vector2.ZERO)
 				joystick.queue_redraw()
+				get_viewport().set_input_as_handled()
 			if event.index == look_touch:
 				look_touch = -1
+				player.set_look_touch_active(false)
 	elif event is InputEventScreenDrag:
 		if event.index == stick_touch:
 			_set_stick_from_screen(event.position)
+			get_viewport().set_input_as_handled()
 		elif event.index == look_touch:
-			player.look_drag(event.relative)
+			# If the look finger enters the joystick circle, cancel its look ownership.
+			if _is_inside_joystick_circle(event.position):
+				look_touch = -1
+				player.set_look_touch_active(false)
+			else:
+				player.look_drag(event.relative)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		mouse_look_active = event.pressed
+		player.set_look_touch_active(mouse_look_active)
 	elif event is InputEventMouseMotion and mouse_look_active:
 		player.look_drag(event.relative)
 
