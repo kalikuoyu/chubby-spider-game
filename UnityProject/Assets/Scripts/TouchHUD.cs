@@ -31,7 +31,7 @@ namespace ChubbySpider
                 Touch t = Input.GetTouch(i);
                 if (t.phase == TouchPhase.Began)
                 {
-                    if (StickRect.Contains(t.position) && stickFinger == -1)
+                    if (InsideStickCircle(t.position) && stickFinger == -1)
                     {
                         stickFinger = t.fingerId;
                         stickOrigin = t.position;
@@ -41,7 +41,7 @@ namespace ChubbySpider
                     else if (IsAction(t.position, ReleaseRect)) Motor?.ReleaseWeb();
                     else if (IsAction(t.position, BoostRect)) Motor?.Boost();
                     else if (IsAction(t.position, JumpRect)) Motor?.Jump();
-                    else if (t.position.x > Screen.width * 0.48f && lookFinger == -1)
+                    else if (t.position.x > Screen.width * 0.48f && t.position.y < Screen.height - 72 && lookFinger == -1)
                     {
                         lookFinger = t.fingerId;
                         CameraRig?.BeginLook();
@@ -72,6 +72,12 @@ namespace ChubbySpider
                     }
                 }
             }
+        }
+
+        private bool InsideStickCircle(Vector2 p)
+        {
+            Vector2 center = new Vector2(StickRect.x + StickRect.width * 0.5f, StickRect.y + StickRect.height * 0.5f);
+            return Vector2.Distance(p, center) <= 82f;
         }
 
         private bool IsAction(Vector2 p, Rect topLeftRect)
