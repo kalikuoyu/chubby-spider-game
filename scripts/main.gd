@@ -7,10 +7,17 @@ func _ready() -> void:
 	player.name = "ChenBingheng"
 	player.position = Vector3(0, 1, -8)
 	add_child(player)
+	# Keep the HUD in a dedicated topmost canvas layer. A Control directly
+	# under the SceneTree root can inherit an unexpected canvas/layout state
+	# on some mobile exports.
+	var hud_layer := CanvasLayer.new()
+	hud_layer.name = "HUDLayer"
+	hud_layer.layer = 100
+	get_tree().root.add_child(hud_layer)
 	var hud := SpiderTouchHUD.new()
 	hud.name = "TouchHUD"
 	hud.player = player
-	get_tree().root.add_child(hud)
+	hud_layer.add_child(hud)
 	_build_boss_marker()
 
 func _build_environment() -> void:
