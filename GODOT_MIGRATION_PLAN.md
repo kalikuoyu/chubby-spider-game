@@ -16,7 +16,10 @@
 - Unity README 明确记载 Unity V1.0 尚未经过 Editor 编译、Android 真机测试和 APK 发布验收。
 
 ## Godot 目标基线
-- Godot 4.x 稳定版，优先 Mobile 渲染器；开发期保留 Forward+ 兼容测试选项。
+- 采用当前稳定版 Godot 4.x（优先 Godot 4.8 稳定版），全程使用 GDScript；不采用 C#，避免 Android 编辑器不支持 C# 的限制。
+- 优先 Mobile 渲染器；开发期保留 Forward+ 兼容测试选项。
+- 手机开发路线：Godot Android Editor 可在 Android 设备上创建、编辑、运行和导出 2D/3D 项目；编辑器界面仍偏桌面操作，触屏体验有限。
+- Android 导出优先使用预置 APK 模板；如未来需要 Gradle、自定义 Android 插件或 AAB，再安装 GABE 配套构建环境。非 Gradle APK 导出不要求安装完整 Android SDK/JDK。
 - 横屏 Android，第三人称视角，左侧虚拟摇杆移动，右侧独立拖动视角；按钮采用按下/松开状态，不做常驻切换。
 - 先建立可导入、可运行的最小项目，再逐项迁移游戏系统。
 - 项目结构建议：
