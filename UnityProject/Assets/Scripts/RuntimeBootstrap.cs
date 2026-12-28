@@ -110,7 +110,7 @@ namespace ChubbySpider
                     0.24f + (float)rng.NextDouble() * 0.13f,
                     0.27f + (float)rng.NextDouble() * 0.13f,
                     0.30f + (float)rng.NextDouble() * 0.15f);
-                Material facade = MakeMaterial(facadeColor, 0.32f);
+                Material facade = MakeFacadeMaterial(facadeColor, rng);
                 Vector3 center = new Vector3(x, height * 0.5f - 0.18f, z + (float)rng.NextDouble() * 3f);
                 var building = Cube("WebAnchor_Building", center,
                     new Vector3(width, height, depth), facade, true);
@@ -205,6 +205,67 @@ namespace ChubbySpider
             go.GetComponent<Renderer>().sharedMaterial = material;
             if (!keepCollider) Destroy(go.GetComponent<Collider>());
             return go;
+        }
+
+        private Material MakeFacadeMaterial(Color baseColor, System.Random rng)
+        {
+            // A compact shared-resolution facade texture adds window rhythm and subtle
+            // concrete variation without spawning hundreds of extra window meshes.
+            const int resolution = 256;
+            var texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false, true);
+            texture.name = "Procedural_Architectural_Facade";
+            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.filterMode = FilterMode.Bilinear;
+
+            Color[] pixels = new Color[resolution * resolution];
+            Color darkGlass = new Color(0.025f, 0.075f, 0.105f, 1f);
+            Color frame = new Color(baseColor.r * 0.62f, baseColor.g * 0.62f, baseColor.b * 0.62f, 1f);
+            Color warmGlass = new Color(0.72f, 0.57f, 0.34f, 1f);
+            const int columns = 6;
+            const int rows = 10;
+            int cellW = resolution / columns;
+            int cellH = resolution / rows;
+
+            for (int y = 0; y < resolution; y++)
+            for (int x = 0; x < resolution; x++)
+            {
+                float noise = 0.94f + (float)rng.NextDouble() * 0.12f;
+                pixels[y * resolution + x] = new Color(
+                    Mathf.Clamp01(baseColor.r * noise),
+                    Mathf.Clamp01(baseColor.g * noise),
+                    Mathf.Clamp01(baseColor.b * noise), 1f);
+            }
+
+            for (int row = 0; row < rows; row++)
+            for (int col = 0; col < columns; col++)
+            {
+                int x0 = col * cellW + 5;
+                int x1 = (col + 1) * cellW - 5;
+                int y0 = row * cellH + 5;
+                int y1 = (row + 1) * cellH - 5;
+                bool lit = rng.NextDouble() > 0.73;
+                Color pane = lit ? warmGlass : darkGlass;
+                for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    bool mullion = x == x0 || x == x1 - 1 || y == y0 || y == y1 - 1
+                        || x == (x0 + x1) / 2;
+                    pixels[y * resolution + x] = mullion ? frame : pane;
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var material = new Material(shader);
+            material.name = "Facade_PBR_Textured";
+            material.color = Color.white;
+            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", texture);
+            else if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", texture);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.24f);
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0.12f);
+            return material;
         }
 
         private Material MakeMaterial(Color color, float smoothness)
