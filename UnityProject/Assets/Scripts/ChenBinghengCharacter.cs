@@ -60,6 +60,9 @@ namespace ChubbySpider
                     new Vector3(0.055f, 0.18f, 0.045f), dark);
                 leg.transform.localRotation = Quaternion.Euler(0, 0, side * (35 + i * 12));
             }
+
+            // Procedural animation for the current blockout rig.
+            root.gameObject.AddComponent<ChenBinghengAnimation>();
         }
 
         private static void Limb(Transform root, string name, Vector3 a, Vector3 b, float radius, Material mat)
