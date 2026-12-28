@@ -47,7 +47,7 @@ func _add_sphere(pos: Vector3, scale_value: Vector3, color_value: Color) -> void
 	mesh.height = 1.0
 	mesh_instance.mesh = mesh
 	mesh_instance.position = pos
-	mesh_instance.scale = scale_value * 2.0
+	mesh_instance.scale = scale_value
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color_value
 	material.roughness = 0.72
@@ -75,7 +75,7 @@ func _build_rope() -> void:
 	material.albedo_color = Color(0.88, 0.96, 1.0)
 	rope_mesh.material_override = material
 	rope_mesh.visible = false
-	get_tree().current_scene.add_child(rope_mesh)
+	add_child(rope_mesh)
 
 func set_move_input(value: Vector2) -> void:
 	move_input = value.limit_length(1.0)
