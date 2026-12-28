@@ -14,6 +14,8 @@ namespace ChubbySpider
         public float Rage { get; private set; }
         public string Status { get; private set; } = "探索城市";
         public bool IsSwinging => webAttached;
+        public bool IsDodging => dodgeTimer > 0f;
+        public float DodgeCooldownRemaining => Mathf.Max(0f, dodgeCooldown);
 
         private Rigidbody body;
         private Vector2 moveInput;
@@ -26,6 +28,8 @@ namespace ChubbySpider
         private float lastSpeed;
         private bool wasGrounded = true;
         private float interferenceTimer;
+        private float dodgeTimer;
+        private float dodgeCooldown;
         public bool IsWebInterfered => interferenceTimer > 0f;
 
         public void ApplyWebInterference(float duration)
@@ -96,6 +100,25 @@ namespace ChubbySpider
             Status = "蛛丝释放 · 保留飞行惯性";
         }
 
+        public void Dodge()
+        {
+            if (dodgeCooldown > 0f || body == null) return;
+            Vector3 forward = CameraTransform != null
+                ? Vector3.ProjectOnPlane(CameraTransform.forward, Vector3.up).normalized
+                : transform.forward;
+            Vector3 right = CameraTransform != null
+                ? Vector3.ProjectOnPlane(CameraTransform.right, Vector3.up).normalized
+                : transform.right;
+            Vector3 direction = right * moveInput.x + forward * moveInput.y;
+            if (direction.sqrMagnitude < 0.05f) direction = right;
+            direction.Normalize();
+            ReleaseWeb();
+            body.AddForce(direction * 8.5f + Vector3.up * 1.4f, ForceMode.VelocityChange);
+            dodgeTimer = 0.42f;
+            dodgeCooldown = 1.15f;
+            Status = "闪避！短暂无敌";
+        }
+
         public void Jump()
         {
             if (Physics.Raycast(transform.position + Vector3.up * 0.12f,
@@ -118,6 +141,8 @@ namespace ChubbySpider
         {
             if (CameraTransform == null) return;
             interferenceTimer = Mathf.Max(0f, interferenceTimer - Time.fixedDeltaTime);
+            dodgeTimer = Mathf.Max(0f, dodgeTimer - Time.fixedDeltaTime);
+            dodgeCooldown = Mathf.Max(0f, dodgeCooldown - Time.fixedDeltaTime);
             float controlFactor = IsWebInterfered ? 0.48f : 1f;
 
             Vector3 forward = Vector3.ProjectOnPlane(CameraTransform.forward, Vector3.up).normalized;
