@@ -23,6 +23,7 @@ namespace ChubbySpider
             QualitySettings.vSyncCount = 0;
             BuildLighting();
             BuildCity();
+            gameObject.AddComponent<CityStreetLife>();
             var player = new GameObject("ChenBingheng_Player");
             player.transform.position = new Vector3(0, 0.58f, -8);
             var body = player.AddComponent<Rigidbody>();
