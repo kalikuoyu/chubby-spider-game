@@ -9,67 +9,135 @@ var move_origin := Vector2.ZERO
 var move_vector := Vector2.ZERO
 var look_last := Vector2.ZERO
 var screen_size := Vector2.ZERO
-var jump_held := false
 var game_started := false
 var sensitivity_step := 0.0005
+var pressed_action := ""
+var action_finger := -1
+var _touch_roles: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen_size = get_viewport().get_visible_rect().size
+	_refresh_screen_size()
 	get_tree().paused = true
 	queue_redraw()
 
+func _refresh_screen_size() -> void:
+	screen_size = get_viewport_rect().size
+
 func _process(_delta: float) -> void:
+	_refresh_screen_size()
 	if is_instance_valid(player):
 		player.set_move_input(move_vector)
-		queue_redraw()
+	queue_redraw()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_refresh_screen_size()
+		if event.pressed:
+			_handle_touch_begin(event.index, event.position)
+		else:
+			_handle_touch_end(event.index)
+	elif event is InputEventScreenDrag:
+		_handle_touch_drag(event.index, event.position)
+
+func _handle_touch_begin(finger: int, pos: Vector2) -> void:
 	if player == null:
 		return
-	if event is InputEventScreenTouch:
-		if event.pressed:
-			if not game_started:
-				if Rect2(screen_size.x * 0.5 - 145, screen_size.y * 0.62, 290, 90).has_point(event.position):
-					game_started = true
-					get_tree().paused = false
-					queue_redraw()
-				return
-			if get_tree().paused:
-				_handle_pause_touch(event.position)
-				return
-			if event.position.x >= screen_size.x - 112 and event.position.y <= 92:
-				_open_pause_menu()
-				return
-			if event.position.x < screen_size.x * 0.48 and event.position.y > screen_size.y * 0.48 and move_finger == -1:
-				move_finger = event.index
-				move_origin = event.position
-				move_vector = Vector2.ZERO
-				queue_redraw()
-			elif _handle_button(event.position, event.index):
-				pass
-			elif event.position.x >= screen_size.x * 0.48 and look_finger == -1:
-				look_finger = event.index
-				look_last = event.position
-		else:
-			if event.index == move_finger:
-				move_finger = -1
-				move_vector = Vector2.ZERO
-				queue_redraw()
-			if event.index == look_finger:
-				look_finger = -1
-			if event.index == boost_finger:
-				boost_finger = -1
-				player.boost_held = false
-	elif event is InputEventScreenDrag:
-		if event.index == move_finger:
-			move_vector = ((event.position - move_origin) / 72.0).limit_length(1.0)
+	if _touch_roles.has(finger):
+		return
+	if not game_started:
+		if Rect2(screen_size.x * 0.5 - 145, screen_size.y * 0.62, 290, 90).has_point(pos):
+			game_started = true
+			get_tree().paused = false
 			queue_redraw()
-		elif event.index == look_finger:
-			player.look_drag(event.position - look_last)
-			look_last = event.position
+		return
+	if get_tree().paused:
+		_handle_pause_touch(pos)
+		_touch_roles[finger] = "menu"
+		return
+	if pos.x >= screen_size.x - 112.0 and pos.y <= 92.0:
+		_open_pause_menu()
+		_touch_roles[finger] = "pause"
+		return
+	var action := _get_action_at(pos)
+	if not action.is_empty():
+		_touch_roles[finger] = action
+		action_finger = finger
+		pressed_action = action
+		_perform_action_press(action, finger)
+		queue_redraw()
+		return
+	# Movement owns only the lower-left quadrant. It never becomes a camera drag.
+	if pos.x < screen_size.x * 0.46 and pos.y > screen_size.y * 0.48 and move_finger == -1:
+		move_finger = finger
+		_touch_roles[finger] = "move"
+		move_origin = pos
+		move_vector = Vector2.ZERO
+		queue_redraw()
+		return
+	# Camera look owns the remaining right-side surface, excluding all buttons.
+	if pos.x >= screen_size.x * 0.46 and look_finger == -1:
+		look_finger = finger
+		_touch_roles[finger] = "look"
+		look_last = pos
+
+func _handle_touch_drag(finger: int, pos: Vector2) -> void:
+	if not _touch_roles.has(finger) or player == null:
+		return
+	match String(_touch_roles[finger]):
+		"move":
+			move_vector = ((pos - move_origin) / 78.0).limit_length(1.0)
+		"look":
+			player.look_drag(pos - look_last)
+			look_last = pos
+		_:
+			pass
+
+func _handle_touch_end(finger: int) -> void:
+	if not _touch_roles.has(finger):
+		return
+	var role := String(_touch_roles[finger])
+	_touch_roles.erase(finger)
+	if role == "move":
+		move_finger = -1
+		move_vector = Vector2.ZERO
+	elif role == "look":
+		look_finger = -1
+	elif role == "boost":
+		boost_finger = -1
+		if is_instance_valid(player):
+			player.boost_held = false
+	if action_finger == finger:
+		action_finger = -1
+		pressed_action = ""
+	queue_redraw()
+
+func _get_action_at(pos: Vector2) -> String:
+	var w := screen_size.x
+	var h := screen_size.y
+	if Rect2(w - 142, h - 142, 126, 126).has_point(pos):
+		return "web"
+	if Rect2(w - 280, h - 112, 112, 88).has_point(pos):
+		return "jump"
+	if Rect2(w - 145, h - 270, 126, 92).has_point(pos):
+		return "dodge"
+	if Rect2(w - 280, h - 220, 112, 88).has_point(pos):
+		return "boost"
+	return ""
+
+func _perform_action_press(action: String, finger: int) -> void:
+	match action:
+		"web":
+			player.fire_web()
+		"jump":
+			player.jump()
+		"dodge":
+			player.dodge()
+		"boost":
+			boost_finger = finger
+			player.boost_held = true
 
 func _open_pause_menu() -> void:
 	move_vector = Vector2.ZERO
@@ -86,22 +154,6 @@ func _handle_pause_touch(pos: Vector2) -> void:
 	elif Rect2(center.x + 59, center.y + 92, 76, 68).has_point(pos):
 		player.look_sensitivity = minf(0.008, player.look_sensitivity + sensitivity_step)
 	queue_redraw()
-
-func _handle_button(pos: Vector2, finger: int) -> bool:
-	var w := screen_size.x
-	var h := screen_size.y
-	if Rect2(w - 142, h - 142, 126, 126).has_point(pos):
-		player.fire_web()
-	elif Rect2(w - 280, h - 112, 112, 88).has_point(pos):
-		player.jump()
-	elif Rect2(w - 145, h - 270, 126, 92).has_point(pos):
-		player.dodge()
-	elif Rect2(w - 280, h - 220, 112, 88).has_point(pos):
-		boost_finger = finger
-		player.boost_held = true
-	else:
-		return false
-	return true
 
 func _draw() -> void:
 	if screen_size == Vector2.ZERO:
@@ -122,10 +174,10 @@ func _draw() -> void:
 	var center := move_origin if move_finger != -1 else Vector2(112, h - 112)
 	draw_circle(center, 66, Color(0.12, 0.16, 0.22, 0.30))
 	draw_circle(center + move_vector * 42, 27, Color(0.72, 0.82, 0.95, 0.62))
-	_draw_button(Vector2(w - 80, h - 82), "蛛丝")
-	_draw_button(Vector2(w - 220, h - 68), "跳跃")
-	_draw_button(Vector2(w - 80, h - 220), "闪避")
-	_draw_button(Vector2(w - 220, h - 176), "加速")
+	_draw_button(Vector2(w - 80, h - 82), "蛛丝", pressed_action == "web")
+	_draw_button(Vector2(w - 220, h - 68), "跳跃", pressed_action == "jump")
+	_draw_button(Vector2(w - 80, h - 220), "闪避", pressed_action == "dodge")
+	_draw_button(Vector2(w - 220, h - 176), "加速", pressed_action == "boost")
 	draw_circle(Vector2(w - 64, 54), 34, Color(0.08, 0.12, 0.2, 0.65))
 	draw_string(ThemeDB.fallback_font, Vector2(w - 82, 61), "暂停", HORIZONTAL_ALIGNMENT_LEFT, 40, 17, Color.WHITE)
 
@@ -151,7 +203,8 @@ func _draw_pause_menu(w: float, h: float) -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(center.x + 85, center.y + 151), "+", HORIZONTAL_ALIGNMENT_LEFT, 40, 30, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(0, center.y + 211), "触摸左右两侧调整灵敏度", HORIZONTAL_ALIGNMENT_CENTER, w, 16, Color(0.68, 0.74, 0.84))
 
-func _draw_button(center: Vector2, label: String) -> void:
-	draw_circle(center, 48, Color(0.08, 0.12, 0.2, 0.58))
+func _draw_button(center: Vector2, label: String, active := false) -> void:
+	var fill := Color(0.65, 0.12, 0.16, 0.82) if active else Color(0.08, 0.12, 0.2, 0.58)
+	draw_circle(center, 48, fill)
 	draw_arc(center, 48, 0, TAU, 48, Color(0.75, 0.88, 1.0, 0.85), 2.0)
 	draw_string(ThemeDB.fallback_font, center + Vector2(-28, 6), label, HORIZONTAL_ALIGNMENT_LEFT, 70, 18, Color.WHITE)
