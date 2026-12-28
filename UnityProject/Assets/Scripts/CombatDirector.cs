@@ -286,6 +286,7 @@ namespace ChubbySpider
             }
             BossHealth = Mathf.Max(0f, BossHealth - 24f);
             attackCooldown = 0.48f;
+            if (playerMotor != null) playerMotor.TriggerAttackAnimation();
             CombatStatus = "蛛丝冲击命中！";
             if (BossHealth <= 0f)
             {
