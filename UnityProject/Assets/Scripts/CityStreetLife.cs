@@ -183,8 +183,12 @@ namespace ChubbySpider
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
-            if (parent != null) go.transform.SetParent(parent, false);
-            go.transform.position = position;
+            if (parent != null)
+            {
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = position;
+            }
+            else go.transform.position = position;
             go.transform.localScale = scale;
             var renderer = go.GetComponent<Renderer>();
             renderer.sharedMaterial = material;
