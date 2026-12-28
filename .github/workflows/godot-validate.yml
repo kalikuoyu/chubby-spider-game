@@ -7,6 +7,7 @@ on:
       - 'project.godot'
       - 'scenes/**'
       - 'scripts/**'
+      - 'patches/**'
       - '.github/workflows/godot-validate.yml'
   pull_request:
     branches: [ godot-rebuild ]
