@@ -309,7 +309,12 @@ namespace ChubbySpider
 
         private void OnGUI()
         {
-            if (!EncounterActive && !defeated) return;
+            if (!EncounterActive && !defeated)
+            {
+                GUI.color = Color.white;
+                GUI.Label(new Rect(18, 96, Screen.width - 36, 32), "主线任务：穿过城市，前往 CXY 区域");
+                return;
+            }
             GUI.color = Color.white;
             GUI.Box(new Rect(Screen.width * 0.5f - 145, 12, 290, 62), "CXY终结者  ·  阶段 " + BossPhase);
             GUI.Box(new Rect(Screen.width * 0.5f - 130, 43, 260, 14), "");
