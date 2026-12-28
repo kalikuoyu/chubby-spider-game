@@ -3,18 +3,20 @@ using UnityEngine;
 namespace ChubbySpider
 {
     /// <summary>
-    /// Lightweight procedural animation layer for the first character blockout.
-    /// It drives the existing limb meshes from real movement state; replace with
-    /// a skinned Animator Controller when the final rigged character is available.
+    /// Procedural animation controller for the current character blockout.
+    /// Named limb objects are joint pivots; replace this layer with a skinned Animator
+    /// once the final rigged character asset is imported.
     /// </summary>
     public sealed class ChenBinghengAnimation : MonoBehaviour
     {
         private SpiderMotor motor;
         private Rigidbody body;
         private Transform torso, belly, head, armL, armR, legL, legR;
-        private Quaternion armLBase, armRBase, legLBase, legRBase;
-        private Vector3 torsoBase;
+        private Quaternion armLBase, armRBase, legLBase, legRBase, torsoBaseRotation, headBaseRotation;
+        private Vector3 torsoBasePosition, torsoBaseScale, bellyBaseScale;
         private float phase;
+        private float attackBlend;
+        private float dodgeLean;
 
         private void Start()
         {
@@ -32,7 +34,14 @@ namespace ChubbySpider
             if (armR) armRBase = armR.localRotation;
             if (legL) legLBase = legL.localRotation;
             if (legR) legRBase = legR.localRotation;
-            if (torso) torsoBase = torso.localPosition;
+            if (torso)
+            {
+                torsoBasePosition = torso.localPosition;
+                torsoBaseScale = torso.localScale;
+                torsoBaseRotation = torso.localRotation;
+            }
+            if (belly) bellyBaseScale = belly.localScale;
+            if (head) headBaseRotation = head.localRotation;
         }
 
         private Transform Find(string childName)
@@ -52,72 +61,97 @@ namespace ChubbySpider
             bool grounded = Physics.Raycast(transform.position + Vector3.up * 0.35f,
                 Vector3.down, 0.95f, ~0, QueryTriggerInteraction.Ignore);
             bool swinging = motor != null && motor.IsSwinging;
+            bool dodging = motor != null && motor.IsDodging;
+            bool attacking = motor != null && motor.IsAttacking;
             bool airborne = !grounded;
 
             phase += dt * Mathf.Lerp(2f, 11f, Mathf.Clamp01(horizontalSpeed / 9f));
+            attackBlend = Mathf.MoveTowards(attackBlend, attacking ? 1f : 0f, dt * (attacking ? 9f : 5f));
+            dodgeLean = Mathf.MoveTowards(dodgeLean, dodging ? 1f : 0f, dt * (dodging ? 12f : 5f));
 
             float armLAngle = 0f, armRAngle = 0f, legLAngle = 0f, legRAngle = 0f;
             float lean = 0f;
+            float roll = 0f;
 
-            if (swinging)
+            if (dodging)
             {
-                // Reach upward with the web-shooting arm and tuck the legs.
-                armLAngle = -72f;
-                armRAngle = -72f;
-                legLAngle = 24f + Mathf.Sin(phase * 1.3f) * 8f;
-                legRAngle = 24f - Mathf.Sin(phase * 1.3f) * 8f;
-                lean = -12f;
+                // Compact tuck and side roll while the motor supplies the dodge impulse.
+                armLAngle = -38f;
+                armRAngle = -52f;
+                legLAngle = 42f;
+                legRAngle = 58f;
+                lean = -16f;
+                roll = Mathf.Sign(velocity.x == 0f ? 1f : velocity.x) * 22f;
+            }
+            else if (swinging)
+            {
+                armLAngle = -78f;
+                armRAngle = -78f;
+                legLAngle = 30f + Mathf.Sin(phase * 1.3f) * 10f;
+                legRAngle = 30f - Mathf.Sin(phase * 1.3f) * 10f;
+                lean = -15f;
             }
             else if (airborne)
             {
                 if (velocity.y > 0.5f)
                 {
-                    armLAngle = -38f; armRAngle = -38f;
-                    legLAngle = 28f; legRAngle = 28f;
-                    lean = -8f;
+                    armLAngle = -42f; armRAngle = -42f;
+                    legLAngle = 32f; legRAngle = 32f;
+                    lean = -10f;
                 }
                 else
                 {
                     armLAngle = -18f; armRAngle = -18f;
-                    legLAngle = -18f; legRAngle = -18f;
-                    lean = 12f;
+                    legLAngle = -22f; legRAngle = -22f;
+                    lean = 14f;
                 }
             }
             else if (horizontalSpeed > 0.8f)
             {
-                float swing = Mathf.Sin(phase) * Mathf.Lerp(12f, 34f, Mathf.Clamp01(horizontalSpeed / 8f));
+                float swing = Mathf.Sin(phase) * Mathf.Lerp(14f, 38f, Mathf.Clamp01(horizontalSpeed / 8f));
                 armLAngle = swing;
                 armRAngle = -swing;
-                legLAngle = -swing * 0.85f;
-                legRAngle = swing * 0.85f;
-                lean = Mathf.Clamp(horizontalSpeed * 1.2f, 0f, 10f);
+                legLAngle = -swing * 0.9f;
+                legRAngle = swing * 0.9f;
+                lean = Mathf.Clamp(horizontalSpeed * 1.15f, 0f, 12f);
             }
-            else
-            {
-                float breathe = Mathf.Sin(Time.time * 2.1f);
-                if (torso) torso.localScale = new Vector3(1.22f, 1.03f + breathe * 0.012f, 0.78f);
-                if (belly) belly.localScale = new Vector3(1.27f, 0.86f + breathe * 0.014f, 0.82f);
-            }
+
+            // A short right-arm web strike layered over the current locomotion pose.
+            armRAngle += -82f * attackBlend;
+            armLAngle += -12f * attackBlend;
 
             if (torso)
             {
-                torso.localPosition = torsoBase + Vector3.up *
-                    ((grounded && horizontalSpeed > 0.8f) ? Mathf.Abs(Mathf.Sin(phase * 2f)) * 0.045f : 0f);
-                if (swinging || airborne || horizontalSpeed > 0.8f)
-                    torso.localRotation = Quaternion.Euler(lean, 0f, 0f);
-                else
-                    torso.localRotation = Quaternion.Slerp(torso.localRotation, Quaternion.identity, dt * 5f);
+                float bob = grounded && horizontalSpeed > 0.8f
+                    ? Mathf.Abs(Mathf.Sin(phase * 2f)) * 0.055f : 0f;
+                torso.localPosition = torsoBasePosition + Vector3.up * bob;
+                torso.localRotation = Quaternion.Slerp(torso.localRotation,
+                    torsoBaseRotation * Quaternion.Euler(lean, 0f, roll), dt * 11f);
+                float breathe = Mathf.Sin(Time.time * 2.1f) * 0.012f;
+                torso.localScale = new Vector3(torsoBaseScale.x, torsoBaseScale.y + breathe, torsoBaseScale.z);
             }
 
-            if (armL) armL.localRotation = armLBase * Quaternion.Euler(armLAngle, 0f, -8f);
-            if (armR) armR.localRotation = armRBase * Quaternion.Euler(armRAngle, 0f, 8f);
-            if (legL) legL.localRotation = legLBase * Quaternion.Euler(legLAngle, 0f, 0f);
-            if (legR) legR.localRotation = legRBase * Quaternion.Euler(legRAngle, 0f, 0f);
-            if (head && (swinging || airborne))
-                head.localRotation = Quaternion.Slerp(head.localRotation,
-                    Quaternion.Euler(-lean * 0.25f, 0f, 0f), dt * 4f);
-            else if (head)
-                head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.identity, dt * 4f);
+            if (belly)
+            {
+                float breathe = Mathf.Sin(Time.time * 2.1f) * 0.014f;
+                belly.localScale = new Vector3(bellyBaseScale.x, bellyBaseScale.y + breathe, bellyBaseScale.z);
+            }
+
+            if (armL) armL.localRotation = Quaternion.Slerp(armL.localRotation,
+                armLBase * Quaternion.Euler(armLAngle, 0f, -8f), dt * 13f);
+            if (armR) armR.localRotation = Quaternion.Slerp(armR.localRotation,
+                armRBase * Quaternion.Euler(armRAngle, 0f, 8f), dt * 13f);
+            if (legL) legL.localRotation = Quaternion.Slerp(legL.localRotation,
+                legLBase * Quaternion.Euler(legLAngle, 0f, 0f), dt * 13f);
+            if (legR) legR.localRotation = Quaternion.Slerp(legR.localRotation,
+                legRBase * Quaternion.Euler(legRAngle, 0f, 0f), dt * 13f);
+
+            if (head)
+            {
+                Quaternion headPose = headBaseRotation * Quaternion.Euler(
+                    swinging || airborne ? -lean * 0.25f : dodging ? 10f : 0f, 0f, roll * 0.25f);
+                head.localRotation = Quaternion.Slerp(head.localRotation, headPose, dt * 6f);
+            }
         }
     }
 }
