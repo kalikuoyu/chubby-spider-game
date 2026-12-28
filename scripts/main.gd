@@ -104,8 +104,15 @@ func _build_city() -> void:
 func _build_boss_marker() -> void:
 	var boss := Node3D.new()
 	boss.name = "CXY_Terminator"
-	boss.position = Vector3(0, 0, 56)
+	boss.position = Vector3(0, 0, -48)
 	add_child(boss)
+	var collider := CollisionShape3D.new()
+	var collision_shape := CapsuleShape3D.new()
+	collision_shape.radius = 1.1
+	collision_shape.height = 4.0
+	collider.shape = collision_shape
+	collider.position.y = 2.0
+	boss.add_child(collider)
 	var body := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 1.1
