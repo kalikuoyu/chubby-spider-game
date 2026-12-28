@@ -67,11 +67,25 @@ namespace ChubbySpider
 
         private static void Limb(Transform root, string name, Vector3 a, Vector3 b, float radius, Material mat)
         {
-            Vector3 mid = (a + b) * 0.5f;
+            // The named object is now a real pivot at the shoulder/hip.
+            // The visible capsule is a child, so animation rotates the limb around its joint.
             Vector3 delta = b - a;
-            var go = Part(root, name, PrimitiveType.Capsule, mid,
-                new Vector3(radius * 2, delta.magnitude * 0.5f + radius, radius * 2), mat);
-            go.transform.localRotation = Quaternion.FromToRotation(Vector3.up, delta.normalized);
+            var pivot = new GameObject(name);
+            pivot.transform.SetParent(root, false);
+            pivot.transform.localPosition = a;
+            pivot.transform.localRotation = Quaternion.FromToRotation(Vector3.up, delta.normalized);
+
+            var mesh = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            mesh.name = name + "_Mesh";
+            mesh.transform.SetParent(pivot.transform, false);
+            mesh.transform.localPosition = new Vector3(0f, delta.magnitude * 0.5f, 0f);
+            mesh.transform.localRotation = Quaternion.identity;
+            mesh.transform.localScale = new Vector3(radius * 2f, delta.magnitude * 0.5f + radius, radius * 2f);
+            var renderer = mesh.GetComponent<Renderer>();
+            renderer.sharedMaterial = mat;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            renderer.receiveShadows = true;
+            Object.Destroy(mesh.GetComponent<Collider>());
         }
 
         private static GameObject Part(Transform root, string name, PrimitiveType shape, Vector3 position, Vector3 scale, Material mat)
