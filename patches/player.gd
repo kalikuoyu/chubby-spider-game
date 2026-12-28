@@ -13,7 +13,12 @@ var camera_yaw: float = 0.0
 var camera_pitch: float = -0.22
 var target_yaw: float = 0.0
 var target_pitch: float = -0.22
-var look_sensitivity: float = 1.0
+var look_sensitivity: float = 0.85
+var look_idle_timer: float = 0.0
+var look_touch_active: bool = false
+const CAMERA_HOME_PITCH: float = -0.22
+const CAMERA_RECENTER_DELAY: float = 4.5
+const CAMERA_RECENTER_SPEED: float = 2.4
 var camera_pivot: Node3D
 var camera: Camera3D
 var rope_mesh: MeshInstance3D
@@ -132,10 +137,16 @@ func _build_rope() -> void:
 func set_move_input(value: Vector2) -> void:
 	move_input = value.limit_length(1.0)
 
+func set_look_touch_active(active: bool) -> void:
+	look_touch_active = active
+	if active:
+		look_idle_timer = 0.0
+
 func look_drag(delta_pos: Vector2) -> void:
-	var gain: float = 0.00105 * look_sensitivity
+	var gain: float = 0.0022 * look_sensitivity
 	target_yaw -= delta_pos.x * gain
-	target_pitch = clamp(target_pitch - delta_pos.y * gain * 0.86, -0.78, 0.32)
+	target_pitch = clamp(target_pitch - delta_pos.y * gain * 0.86, -1.18, 0.48)
+	look_idle_timer = 0.0
 
 func fire_web() -> void:
 	if tether_active:
@@ -201,6 +212,13 @@ func boost() -> void:
 	status_text = "加速冲刺"
 
 func _physics_process(delta: float) -> void:
+	# Free-look remains where the player aimed; after 4.5 seconds without a look gesture,
+	# smoothly return to the character's forward-facing camera position.
+	if not look_touch_active:
+		look_idle_timer += delta
+		if look_idle_timer >= CAMERA_RECENTER_DELAY:
+			target_yaw = lerp_angle(target_yaw, 0.0, min(1.0, CAMERA_RECENTER_SPEED * delta))
+			target_pitch = lerp(target_pitch, CAMERA_HOME_PITCH, min(1.0, CAMERA_RECENTER_SPEED * delta))
 	camera_yaw = lerp_angle(camera_yaw, target_yaw, min(1.0, 12.0 * delta))
 	camera_pitch = lerp(camera_pitch, target_pitch, min(1.0, 12.0 * delta))
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
