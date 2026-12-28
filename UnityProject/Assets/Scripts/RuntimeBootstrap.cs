@@ -120,6 +120,7 @@ namespace ChubbySpider
                 strip.transform.position = new Vector3(center.x, center.y - size.y * 0.5f + y, center.z - size.z * 0.501f);
                 strip.transform.localScale = new Vector3(size.x * 0.88f, 1.2f, 0.08f);
                 strip.GetComponent<Renderer>().material = glass;
+                Destroy(strip.GetComponent<Collider>());
             }
         }
 
