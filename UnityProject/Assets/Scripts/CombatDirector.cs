@@ -52,13 +52,22 @@ namespace ChubbySpider
             collider.radius = 0.8f;
             root.AddComponent<Rigidbody>().isKinematic = true;
             CreateWaveLine();
-            EncounterActive = true;
-            CombatStatus = "CXY终结者出现！靠近后点击攻击";
+            EncounterActive = false;
+            CombatStatus = "任务：穿过城市，前往 CXY 区域";
         }
 
         private void Update()
         {
-            if (!EncounterActive || defeated || Player == null || boss == null) return;
+            if (defeated || Player == null || boss == null) return;
+            if (!EncounterActive)
+            {
+                if (Vector3.Distance(Player.position, boss.position) <= 30f)
+                {
+                    EncounterActive = true;
+                    CombatStatus = "CXY终结者出现！靠近后点击攻击";
+                }
+                else return;
+            }
             float dt = Time.deltaTime;
             attackCooldown = Mathf.Max(0f, attackCooldown - dt);
             damageCooldown = Mathf.Max(0f, damageCooldown - dt);
