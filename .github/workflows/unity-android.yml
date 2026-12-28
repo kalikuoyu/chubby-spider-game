@@ -2,11 +2,6 @@ name: Unity Android Build
 
 on:
   workflow_dispatch:
-  push:
-    branches: [unity-rebuild]
-    paths:
-      - 'UnityProject/**'
-      - '.github/workflows/unity-android.yml'
 
 jobs:
   build-android:
