@@ -31,12 +31,7 @@ namespace ChubbySpider
             body.angularDamping = 4f;
             body.constraints = RigidbodyConstraints.FreezeRotation;
             player.AddComponent<CapsuleCollider>();
-            var visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            visual.name = "TemporaryCharacterBlockout";
-            visual.transform.SetParent(player.transform, false);
-            visual.transform.localScale = new Vector3(1.35f, 1.15f, 1.1f);
-            visual.transform.localPosition = new Vector3(0, 0.2f, 0);
-            Destroy(visual.GetComponent<Collider>());
+            ChenBinghengCharacter.Build(player.transform);
             var motor = player.AddComponent<SpiderMotor>();
             var cameraRoot = new GameObject("ThirdPersonCamera");
             cameraRoot.transform.position = player.transform.position + new Vector3(0, 2.5f, -7);
