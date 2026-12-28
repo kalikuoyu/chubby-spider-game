@@ -1,4 +1,4 @@
-extends CanvasLayer
+extends Control
 class_name SpiderTouchHUD
 
 var player: SpiderPlayer
@@ -15,6 +15,8 @@ var sensitivity_step := 0.0005
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen_size = get_viewport().get_visible_rect().size
 	get_tree().paused = true
 	queue_redraw()
