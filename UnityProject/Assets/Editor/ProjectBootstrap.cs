@@ -50,6 +50,14 @@ namespace ChubbySpider.EditorTools
                 AssetDatabase.CreateAsset(renderer, "Assets/Settings/ChubbySpider_Renderer.asset");
                 var pipeline = UniversalRenderPipelineAsset.Create(renderer);
                 pipeline.name = "ChubbySpider_URP";
+                pipeline.supportsHDR = true;
+                pipeline.supportsCameraDepthTexture = true;
+                pipeline.supportsCameraOpaqueTexture = true;
+                pipeline.mainLightShadowmapResolution = 2048;
+                pipeline.shadowDistance = 160f;
+                pipeline.shadowCascadeCount = 4;
+                pipeline.msaaSampleCount = 4;
+                pipeline.maxAdditionalLightsCount = 4;
                 AssetDatabase.CreateAsset(pipeline, "Assets/Settings/ChubbySpider_URP.asset");
                 GraphicsSettings.defaultRenderPipeline = pipeline;
                 QualitySettings.renderPipeline = pipeline;
