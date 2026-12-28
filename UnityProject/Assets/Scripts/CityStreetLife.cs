@@ -21,6 +21,7 @@ namespace ChubbySpider
         private readonly List<TrafficCar> cars = new List<TrafficCar>();
         private Material carRed, carBlue, carWhite, carYellow, rubber, lampBlack, signalRed, signalAmber, signalGreen, signBlue, signWhite;
         private float signalClock;
+        private int lastSignalPhase = -1;
 
         private void Start()
         {
@@ -36,7 +37,11 @@ namespace ChubbySpider
         {
             signalClock += Time.deltaTime;
             int phase = Mathf.FloorToInt(signalClock / 5f) % 3;
-            SetSignal(phase);
+            if (phase != lastSignalPhase)
+            {
+                SetSignal(phase);
+                lastSignalPhase = phase;
+            }
             for (int i = 0; i < cars.Count; i++)
             {
                 TrafficCar car = cars[i];
