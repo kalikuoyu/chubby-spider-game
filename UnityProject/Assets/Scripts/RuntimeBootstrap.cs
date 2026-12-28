@@ -96,13 +96,13 @@ namespace ChubbySpider
             }
 
             var rng = new System.Random(4271);
-            for (int z = -52; z <= 112; z += 18)
+            for (int z = -48; z <= 112; z += 28)
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * (17f + (float)rng.NextDouble() * 3.5f);
                 float width = 11f + (float)rng.NextDouble() * 5f;
                 float depth = 12f + (float)rng.NextDouble() * 5f;
-                float height = 22f + (float)rng.NextDouble() * 48f;
+                float height = 22f + (float)rng.NextDouble() * 34f;
                 Color facadeColor = new Color(
                     0.24f + (float)rng.NextDouble() * 0.13f,
                     0.27f + (float)rng.NextDouble() * 0.13f,
@@ -145,8 +145,8 @@ namespace ChubbySpider
         {
             float left = center.x - size.x * 0.5f;
             float front = center.z - size.z * 0.5f - 0.06f;
-            int floors = Mathf.Max(3, Mathf.FloorToInt(size.y / 4.0f));
-            int columns = size.x > 13f ? 4 : 3;
+            int floors = Mathf.Clamp(Mathf.FloorToInt(size.y / 4.0f), 3, 8);
+            int columns = 3;
             float windowWidth = size.x / (columns + 1.2f);
 
             // Recessed-looking window grid, horizontal floor bands and vertical mullions.
@@ -162,8 +162,6 @@ namespace ChubbySpider
                     Material pane = rng.NextDouble() > 0.28 ? glass : litGlass;
                     Cube("Facade_Window", new Vector3(x, y, front - 0.025f),
                         new Vector3(windowWidth * 0.72f, 2.15f, 0.10f), pane, false);
-                    Cube("Window_Sill", new Vector3(x, y - 1.12f, front - 0.10f),
-                        new Vector3(windowWidth * 0.78f, 0.10f, 0.22f), concrete, false);
                 }
             }
 
