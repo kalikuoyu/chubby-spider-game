@@ -18,10 +18,11 @@
 - 程序化城市街区、碰撞体和蛛丝锚点。
 - CXY 终结者占位标记。
 - GitHub Actions 的 Godot 4.4 导入/脚本解析与启动冒烟检查工作流：`.github/workflows/godot-validate.yml`。
+- Android APK 自动构建工作流：`.github/workflows/godot-android-apk.yml`；输出为 ARM64 debug APK。
 
 ## 当前限制
-- 本工程的 Godot 编辑器导入、脚本解析和启动尚未获得实际运行结果；新增工作流也尚未返回一次成功的 CI 记录。
-- 尚未生成 APK，也未在 Android 真机上验证触控。
+- Godot 4.4 的导入、脚本解析和主场景启动冒烟测试已通过 GitHub Actions。
+- Android debug APK 已由 GitHub Actions 成功导出；尚未在真实 Android 设备上安装和验证触控。
 - 角色、Boss 和城市仍是程序化占位几何体；尚无最终模型、骨骼动画和正式贴图。
 - 脸部贴图尚未导入当前分支。
 - 蛛丝摆荡仍是第一版物理近似，需在真机上继续调校。
