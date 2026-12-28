@@ -10,7 +10,7 @@ func _ready() -> void:
 	var hud := SpiderTouchHUD.new()
 	hud.name = "TouchHUD"
 	hud.player = player
-	add_child(hud)
+	get_tree().root.add_child(hud)
 	_build_boss_marker()
 
 func _build_environment() -> void:
