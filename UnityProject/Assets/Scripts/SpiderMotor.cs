@@ -38,20 +38,20 @@ namespace ChubbySpider
         {
             if (IsSwinging) { ReleaseWeb(); return; }
             if (CameraTransform == null) return;
-            if (Physics.Raycast(CameraTransform.position, CameraTransform.forward, out RaycastHit hit, 75f))
+            RaycastHit[] hits = Physics.RaycastAll(CameraTransform.position, CameraTransform.forward, 75f);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit hit in hits)
             {
-                if (hit.collider.GetComponentInParent<WebAnchor>() == null)
-                {
-                    Status = "没有命中可连接建筑";
-                    return;
-                }
+                if (hit.rigidbody == body || hit.collider.transform.IsChildOf(transform)) continue;
+                if (hit.collider.GetComponentInParent<WebAnchor>() == null) continue;
                 anchor = hit.point;
                 ropeLength = Mathf.Max(4.5f, Vector3.Distance(transform.position + Vector3.up, anchor) * 0.92f);
                 rope.enabled = true;
                 Status = "蛛丝连接：利用摇杆改变摆荡方向";
                 if (Rage > 50f && Random.value < 0.5f) ReleaseWeb();
+                return;
             }
-            else Status = "没有命中建筑，调整视角";
+            Status = "没有命中可连接建筑，调整视角";
         }
 
         public void ReleaseWeb()
