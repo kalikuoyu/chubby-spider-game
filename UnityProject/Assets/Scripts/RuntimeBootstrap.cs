@@ -168,12 +168,34 @@ namespace ChubbySpider
                 }
             }
 
-            // Roof parapet and rooftop service room make the skyline less box-like.
+            // Strong facade edges and roof equipment break up the flat silhouette.
+            Cube("Facade_Pilaster_Left", new Vector3(left + 0.22f, center.y, front - 0.10f),
+                new Vector3(0.34f, size.y, 0.24f), concrete, false);
+            Cube("Facade_Pilaster_Right", new Vector3(left + size.x - 0.22f, center.y, front - 0.10f),
+                new Vector3(0.34f, size.y, 0.24f), concrete, false);
+
+            for (int floor = 1; floor < floors; floor += 2)
+            {
+                if (rng.NextDouble() < 0.58)
+                {
+                    float y = center.y - size.y * 0.5f + 2.2f + floor * 4.0f;
+                    float unitX = center.x + (rng.NextDouble() > 0.5 ? 1f : -1f) * size.x * 0.34f;
+                    Cube("Facade_AC_Outdoor_Unit", new Vector3(unitX, y - 0.55f, front - 0.30f),
+                        new Vector3(0.72f, 0.42f, 0.38f), concrete, false);
+                    Cube("Facade_AC_Grille", new Vector3(unitX, y - 0.55f, front - 0.505f),
+                        new Vector3(0.48f, 0.24f, 0.025f), trim, false);
+                }
+            }
+
             float roofY = center.y + size.y * 0.5f;
             Cube("Roof_Parapet_Front", new Vector3(center.x, roofY + 0.45f, front + size.z * 0.5f),
                 new Vector3(size.x, 0.9f, 0.28f), concrete, false);
             Cube("Roof_Utility_Room", new Vector3(center.x + size.x * 0.18f, roofY + 1.1f, center.z),
                 new Vector3(size.x * 0.28f, 1.8f, size.z * 0.32f), trim, false);
+            Cube("Roof_Antenna_Mast", new Vector3(center.x - size.x * 0.22f, roofY + 2.4f, center.z),
+                new Vector3(0.09f, 2.6f, 0.09f), trim, false);
+            Cube("Roof_Water_Tank", new Vector3(center.x - size.x * 0.20f, roofY + 1.25f, center.z + size.z * 0.22f),
+                new Vector3(1.35f, 1.05f, 1.35f), glass, false);
 
             // A small subset gets balconies, avoiding excessive draw calls.
             if (size.x > 13f && size.y > 32f)
