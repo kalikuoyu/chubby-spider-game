@@ -1,0 +1,53 @@
+name: Godot project validation
+
+on:
+  push:
+    branches: [ godot-rebuild ]
+    paths:
+      - 'project.godot'
+      - 'scenes/**'
+      - 'scripts/**'
+      - '.github/workflows/godot-validate.yml'
+  pull_request:
+    branches: [ godot-rebuild ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.4
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -fL --retry 3 \
+            "https://github.com/godotengine/godot/releases/download/4.4-stable/Godot_v4.4-stable_linux.x86_64.zip" \
+            -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.4-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.4-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Import project and parse scripts
+        shell: bash
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path . --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" "$RUNNER_TEMP/import.log"; then
+            echo "Script parsing failed."
+            exit 1
+          fi
+
+      - name: Run startup smoke test
+        shell: bash
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 5 2>&1 | tee "$RUNNER_TEMP/startup.log"
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script|Invalid call|Invalid get index|Invalid set index" "$RUNNER_TEMP/startup.log"; then
+            echo "Startup smoke test failed."
+            exit 1
+          fi
