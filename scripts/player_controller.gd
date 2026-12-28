@@ -119,7 +119,7 @@ func dodge() -> void:
 	status_text = "闪避"
 
 func _physics_process(delta: float) -> void:
-	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
+	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw - rotation.y, 0)
 	var forward := -camera_pivot.global_transform.basis.z
 	var right := camera_pivot.global_transform.basis.x
 	var direction := (right * move_input.x + forward * -move_input.y)
@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, direction.x * speed, 22.0 * delta)
 		velocity.z = move_toward(velocity.z, direction.z * speed, 22.0 * delta)
 		if not tether_active:
-			rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 8.0 * delta)
+			rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 8.0 * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
