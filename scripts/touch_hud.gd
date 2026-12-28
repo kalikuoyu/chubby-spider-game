@@ -19,6 +19,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(player):
 		player.set_move_input(move_vector)
+		queue_redraw()
 
 func _input(event: InputEvent) -> void:
 	if player == null:
@@ -30,11 +31,11 @@ func _input(event: InputEvent) -> void:
 				move_origin = event.position
 				move_vector = Vector2.ZERO
 				queue_redraw()
-			elif event.position.x >= screen_size.x * 0.48 and event.position.y < screen_size.y - 150 and look_finger == -1:
+			elif _handle_button(event.position, event.index):
+				pass
+			elif event.position.x >= screen_size.x * 0.48 and look_finger == -1:
 				look_finger = event.index
 				look_last = event.position
-			else:
-				_handle_button(event.position, event.index)
 		else:
 			if event.index == move_finger:
 				move_finger = -1
@@ -53,7 +54,7 @@ func _input(event: InputEvent) -> void:
 			player.look_drag(event.position - look_last)
 			look_last = event.position
 
-func _handle_button(pos: Vector2, finger: int) -> void:
+func _handle_button(pos: Vector2, finger: int) -> bool:
 	var w := screen_size.x
 	var h := screen_size.y
 	if Rect2(w - 142, h - 142, 126, 126).has_point(pos):
@@ -65,6 +66,9 @@ func _handle_button(pos: Vector2, finger: int) -> void:
 	elif Rect2(w - 280, h - 220, 112, 88).has_point(pos):
 		boost_finger = finger
 		player.boost_held = true
+	else:
+		return false
+	return true
 
 func _draw() -> void:
 	if screen_size == Vector2.ZERO:
