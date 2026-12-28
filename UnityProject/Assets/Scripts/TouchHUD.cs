@@ -26,6 +26,26 @@ namespace ChubbySpider
         private Rect AttackRect => new Rect(Screen.width - 110, Screen.height - 220, 94, 58);
         private Rect DodgeRect => new Rect(Screen.width - 110, Screen.height - 286, 94, 58);
 
+        private void Awake()
+        {
+            paused = true;
+            Time.timeScale = 0f;
+        }
+
+        private void OnApplicationPause(bool pause)
+        {
+            if (pause)
+            {
+                paused = true;
+                Time.timeScale = 0f;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Time.timeScale = 1f;
+        }
+
         private void Update()
         {
             if (paused || !started || showSettings)
@@ -110,12 +130,12 @@ namespace ChubbySpider
             {
                 GUI.Box(new Rect(Screen.width / 2 - 170, Screen.height / 2 - 145, 340, 290), "胖蛛侠");
                 GUI.Label(new Rect(Screen.width / 2 - 145, Screen.height / 2 - 90, 290, 34), "陈柄亨 · CXY终结者", labelStyle);
-                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 35, 220, 52), "开始游戏", buttonStyle)) { started = true; paused = false; }
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 35, 220, 52), "开始游戏", buttonStyle)) { started = true; paused = false; Time.timeScale = 1f; }
                 if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 30, 220, 48), "设置", buttonStyle)) showSettings = true;
                 if (showSettings) DrawSettings();
                 return;
             }
-            if (GUI.Button(new Rect(Screen.width - 72, 12, 58, 48), "Ⅱ", buttonStyle)) paused = !paused;
+            if (GUI.Button(new Rect(Screen.width - 72, 12, 58, 48), "Ⅱ", buttonStyle)) { paused = !paused; Time.timeScale = paused ? 0f : 1f; }
             DrawJoystick();
             DrawButton(WebRect, "射蛛丝");
             DrawButton(ReleaseRect, "松开");
@@ -126,9 +146,9 @@ namespace ChubbySpider
             if (paused)
             {
                 GUI.Box(new Rect(Screen.width / 2 - 155, Screen.height / 2 - 135, 310, 270), "游戏暂停");
-                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 75, 220, 48), "继续游戏", buttonStyle)) paused = false;
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 75, 220, 48), "继续游戏", buttonStyle)) { paused = false; Time.timeScale = 1f; }
                 if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 - 15, 220, 48), "设置", buttonStyle)) showSettings = true;
-                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 45, 220, 48), "返回主界面", buttonStyle)) { started = false; paused = true; }
+                if (GUI.Button(new Rect(Screen.width / 2 - 110, Screen.height / 2 + 45, 220, 48), "返回主界面", buttonStyle)) { started = false; paused = true; Time.timeScale = 0f; }
                 if (showSettings) DrawSettings();
             }
         }
