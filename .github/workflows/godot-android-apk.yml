@@ -102,8 +102,14 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
+          echo "===== Android export preset ====="
+          cat export_presets.cfg
+          echo "===== Godot editor settings ====="
+          cat "$HOME/.config/godot/editor_settings-${GODOT_VERSION}.tres"
+          echo "===== Android templates ====="
+          ls -lah "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           set -o pipefail
-          "$GODOT_BIN" --headless --path . --export-debug "Android" "$PWD/build/ChubbySpider-v0.1-debug.apk" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          "$GODOT_BIN" --verbose --headless --path . --export-debug "Android" "$PWD/build/ChubbySpider-v0.1-debug.apk" 2>&1 | tee "$RUNNER_TEMP/export.log"
           test -s build/ChubbySpider-v0.1-debug.apk
 
       - name: Upload APK
