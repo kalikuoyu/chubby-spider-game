@@ -6,6 +6,7 @@ namespace ChubbySpider
     {
         public SpiderMotor Motor;
         public FollowCamera CameraRig;
+        public CombatDirector Combat;
         private int stickFinger = -1;
         private int lookFinger = -1;
         private Vector2 stickOrigin;
@@ -22,6 +23,7 @@ namespace ChubbySpider
         private Rect ReleaseRect => new Rect(Screen.width - 110, Screen.height - 154, 94, 58);
         private Rect BoostRect => new Rect(Screen.width - 214, Screen.height - 88, 94, 58);
         private Rect JumpRect => new Rect(Screen.width - 110, Screen.height - 88, 94, 58);
+        private Rect AttackRect => new Rect(Screen.width - 110, Screen.height - 220, 94, 58);
 
         private void Update()
         {
@@ -41,6 +43,7 @@ namespace ChubbySpider
                     else if (IsAction(t.position, ReleaseRect)) Motor?.ReleaseWeb();
                     else if (IsAction(t.position, BoostRect)) Motor?.Boost();
                     else if (IsAction(t.position, JumpRect)) Motor?.Jump();
+                    else if (IsAction(t.position, AttackRect)) Combat?.PlayerAttack();
                     else if (t.position.x > Screen.width * 0.48f && t.position.y < Screen.height - 72 && lookFinger == -1)
                     {
                         lookFinger = t.fingerId;
@@ -110,6 +113,7 @@ namespace ChubbySpider
             DrawButton(ReleaseRect, "松开");
             DrawButton(BoostRect, "加速");
             DrawButton(JumpRect, "跳跃");
+            DrawButton(AttackRect, "蛛丝攻击");
             if (paused)
             {
                 GUI.Box(new Rect(Screen.width / 2 - 155, Screen.height / 2 - 135, 310, 270), "游戏暂停");
