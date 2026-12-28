@@ -23,7 +23,8 @@ jobs:
           targetPlatform: Android
           buildName: ChubbySpider
           buildsPath: build
-          androidAppBundle: false
+          androidExportType: androidPackage
+          androidSymbolType: none
           allowDirtyBuild: true
 
       - name: Upload APK
