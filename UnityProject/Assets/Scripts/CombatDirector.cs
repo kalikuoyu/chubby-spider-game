@@ -265,6 +265,11 @@ namespace ChubbySpider
         private void DamagePlayer(float amount, string message)
         {
             if (damageCooldown > 0f || PlayerHealth <= 0f) return;
+            if (playerMotor != null && playerMotor.IsDodging)
+            {
+                CombatStatus = "完美闪避！没有受到伤害";
+                return;
+            }
             PlayerHealth = Mathf.Max(0f, PlayerHealth - amount);
             damageCooldown = 0.85f;
             CombatStatus = message;
